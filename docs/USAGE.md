@@ -1,8 +1,8 @@
-# Using v32cs
+# Using v32csharp
 
 **English** | [Español](USAGE.es.md) | [Français](USAGE.fr.md) <!-- langlinks -->
 
-v32cs turns C# into C for v32cc. This page is about the command and the workflow: building a
+v32csharp turns C# into C for v32cc. This page is about the command and the workflow: building a
 cartridge, a game's frame loop, managing memory, debugging, and calling C. The language itself is
 in [SUBSET.md](SUBSET.md).
 
@@ -10,21 +10,21 @@ in [SUBSET.md](SUBSET.md).
 
 | step | tool | what |
 |---|---|---|
-| 1 | `v32cs` | `.cs` files -> one `.c` (the program, then `#include "csrt.c"`) |
+| 1 | `v32csharp` | `.cs` files -> one `.c` (the program, then `#include "csrt.c"`) |
 | 2 | `v32cc --hosted -I <runtime dir>` | `.c` -> `.asm` |
 | 3 | `v32as` | `.asm` -> `.vbin` |
 | 4 | `png2vircon`, `wav2vircon`, `packrom` | textures, sounds and the `.v32` cartridge |
 
 `-o game.asm` or `-o game.vbin` runs steps 2 and 3 for you, with v32cc and v32as from `--cc` and
-`--as`, `$V32CC` and `$V32AS`, the folder v32cs is in, or `PATH`. v32cs adds what v32cc needs:
+`--as`, `$V32CC` and `$V32AS`, the folder v32csharp is in, or `PATH`. v32csharp adds what v32cc needs:
 `--hosted`, the run-time folder, and `--long-long=64` when the program uses `long`.
 
 ```sh
-v32cs hello.cs                          # hello.c, to read or to build by hand:
-v32cc --hosted -I "$(v32cs --print-runtime-dir)" hello.c -o hello.asm
+v32csharp hello.cs                          # hello.c, to read or to build by hand:
+v32cc --hosted -I "$(v32csharp --print-runtime-dir)" hello.c -o hello.asm
 v32as hello.asm -o hello.vbin
 
-v32cs hello.cs -o hello.vbin            # the same in one step
+v32csharp hello.cs -o hello.vbin            # the same in one step
 ```
 
 `-O1`, `-O2`, `-O3` or `-Os` (`-O` is `-O2`) sends the assembly through v32opt on the way, found
@@ -37,19 +37,19 @@ instead of calling the run time; `-O1` and `-Os` keep the call, which is smaller
 be written in the C# source for any of this: the hints v32opt reads come from v32cc and from the
 run time.
 
-For a game with pictures and sounds, let v32cs write the ROM definition and the build scripts:
+For a game with pictures and sounds, let v32csharp write the ROM definition and the build scripts:
 
 ```sh
-v32cs catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml
+v32csharp catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml
 ./Make.sh                               # Windows: Make.bat; the cartridge is bin/catch.v32
 ```
 
-`Make.sh` and `Make.bat` run v32cs again (with the options you gave), convert every `#texture`
-and `#sound` file, and run packrom. Edit the `.cs` files, not the scripts: v32cs rewrites them on
+`Make.sh` and `Make.bat` run v32csharp again (with the options you gave), convert every `#texture`
+and `#sound` file, and run packrom. Edit the `.cs` files, not the scripts: v32csharp rewrites them on
 each `--rom-xml` run, and never replaces a script it did not write. `--no-build-scripts` writes
 none.
 
-Several files make one program: `v32cs main.cs player.cs level.cs -o game.vbin`. Errors name
+Several files make one program: `v32csharp main.cs player.cs level.cs -o game.vbin`. Errors name
 the file and line.
 
 ## A game's frame loop
@@ -96,7 +96,7 @@ Pick one of the three `--alloc` modes and write the game for it (SUBSET.md has t
 
 - **malloc** (the default): allocate at load time, reuse objects while playing, and free with
   `v32.Delete` what you no longer need. A `List` of enemies that are reused (or replaced and
-  deleted, as in `catch.cs`) allocates nothing per frame. v32cs warns about strings built in a
+  deleted, as in `catch.cs`) allocates nothing per frame. v32csharp warns about strings built in a
   loop that nothing frees; strings passed straight to `Video.Print` or `Console.Write` are free.
 - **arena**: allocate freely during a level, then `v32.ArenaRelease(mark)` at its end.
 - **gc**: allocate freely, and call `v32.GCIdle(20000)` where nobody sees a pause (a fade, a
@@ -118,14 +118,14 @@ the message, which is what you want in a game: the bug shows where it happens. B
 v32prof all speak in `.cs` lines:
 
 ```sh
-v32cs game.cs -g -o game.vbin           # then packrom, or Make.sh
+v32csharp game.cs -g -o game.vbin           # then packrom, or Make.sh
 v32sim --break=game.cs:42 bin/game.v32  # stops at that line, in the debugger
 ```
 
 `--keep-c` keeps the C beside the `.vbin`. Each C# method becomes a C function named after its
 class and method (`Player_Update`; `Player_Update_s0` in the assembly, and so in v32sim), which helps when reading profiles and traces.
 
-`--null-checks` checks every member access for null (by default v32cs checks only where the
+`--null-checks` checks every member access for null (by default v32csharp checks only where the
 hardware would not catch it), and `--no-bounds-check` drops the array index checks once a game
 works.
 
@@ -169,7 +169,7 @@ Synth.Note(1, Music.lead, 60, 30, 12);  // voice 1..12, instrument, MIDI note (6
 `Synth.VolumeVoice(voice, level)` changes one voice without stopping the song. Level 0 mutes it while its sequencer
 keeps running, and per-voice levels persist across song restarts.
 
-v32cs writes the bank's waveforms beside it as `v32synth_<wave>.wav` and adds them to the
+v32csharp writes the bank's waveforms beside it as `v32synth_<wave>.wav` and adds them to the
 cartridge after the program's own `#sound` lines (with `--rom-xml`, the ROM definition and the
 build scripts include them).
 
@@ -222,7 +222,7 @@ directly from C#.
 
 ## The tests
 
-`make check` builds every test and sample with v32cs, v32cc and v32as, runs each in v32sim and
+`make check` builds every test and sample with v32csharp, v32cc and v32as, runs each in v32sim and
 compares the text screen with `tests/expected/`. It needs those three tools and python3 (found
 through `V32CC`, `V32AS`, `V32SIM`, `PATH`, or the sibling folders of a v32tools tree).
 `make test` translates only, when the tools are missing. `UPDATE=1 sh tests/run.sh` rewrites the

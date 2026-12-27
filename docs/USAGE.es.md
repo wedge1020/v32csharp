@@ -1,8 +1,8 @@
 [English](USAGE.md) | **Español** | [Français](USAGE.fr.md) <!-- langlinks -->
 
-# Uso de v32cs
+# Uso de v32csharp
 
-v32cs convierte C# en C para v32cc. Esta página trata del comando y del flujo de trabajo: construir un
+v32csharp convierte C# en C para v32cc. Esta página trata del comando y del flujo de trabajo: construir un
 cartucho, el bucle de fotogramas de un juego, la gestión de la memoria, la depuración y las llamadas a
 C. El lenguaje en sí está en [SUBSET.es.md](SUBSET.es.md).
 
@@ -10,22 +10,22 @@ C. El lenguaje en sí está en [SUBSET.es.md](SUBSET.es.md).
 
 | paso | herramienta | qué |
 |---|---|---|
-| 1 | `v32cs` | archivos `.cs` -> un `.c` (el programa, y luego `#include "csrt.c"`) |
+| 1 | `v32csharp` | archivos `.cs` -> un `.c` (el programa, y luego `#include "csrt.c"`) |
 | 2 | `v32cc --hosted -I <runtime dir>` | `.c` -> `.asm` |
 | 3 | `v32as` | `.asm` -> `.vbin` |
 | 4 | `png2vircon`, `wav2vircon`, `packrom` | texturas, sonidos y el cartucho `.v32` |
 
 `-o game.asm` o `-o game.vbin` ejecuta los pasos 2 y 3 por ti, con v32cc y v32as tomados de `--cc` y
-`--as`, de `$V32CC` y `$V32AS`, de la carpeta en la que está v32cs, o de `PATH`. v32cs añade lo que
+`--as`, de `$V32CC` y `$V32AS`, de la carpeta en la que está v32csharp, o de `PATH`. v32csharp añade lo que
 v32cc necesita: `--hosted`, la carpeta del entorno de ejecución y `--long-long=64` cuando el programa
 usa `long`.
 
 ```sh
-v32cs hello.cs                          # hello.c, to read or to build by hand:
-v32cc --hosted -I "$(v32cs --print-runtime-dir)" hello.c -o hello.asm
+v32csharp hello.cs                          # hello.c, to read or to build by hand:
+v32cc --hosted -I "$(v32csharp --print-runtime-dir)" hello.c -o hello.asm
 v32as hello.asm -o hello.vbin
 
-v32cs hello.cs -o hello.vbin            # the same in one step
+v32csharp hello.cs -o hello.vbin            # the same in one step
 ```
 
 `-O1`, `-O2`, `-O3` o `-Os` (`-O` es `-O2`) pasa el ensamblador por v32opt por el camino, que se
@@ -38,20 +38,20 @@ array en el propio código en vez de llamar a la biblioteca; `-O1` y `-Os` manti
 menos. No hay que escribir nada en el código C# para esto: las pistas que lee v32opt vienen de v32cc y de
 la biblioteca.
 
-Para un juego con imágenes y sonidos, deja que v32cs escriba la definición de la ROM y los scripts de
+Para un juego con imágenes y sonidos, deja que v32csharp escriba la definición de la ROM y los scripts de
 compilación:
 
 ```sh
-v32cs catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml
+v32csharp catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml
 ./Make.sh                               # Windows: Make.bat; the cartridge is bin/catch.v32
 ```
 
-`Make.sh` y `Make.bat` vuelven a ejecutar v32cs (con las opciones que diste), convierten cada archivo
-de `#texture` y de `#sound`, y ejecutan packrom. Edita los archivos `.cs`, no los scripts: v32cs los
+`Make.sh` y `Make.bat` vuelven a ejecutar v32csharp (con las opciones que diste), convierten cada archivo
+de `#texture` y de `#sound`, y ejecutan packrom. Edita los archivos `.cs`, no los scripts: v32csharp los
 reescribe en cada ejecución con `--rom-xml`, y nunca reemplaza un script que no haya escrito él.
 `--no-build-scripts` no escribe ninguno.
 
-Varios archivos forman un solo programa: `v32cs main.cs player.cs level.cs -o game.vbin`. Los errores
+Varios archivos forman un solo programa: `v32csharp main.cs player.cs level.cs -o game.vbin`. Los errores
 indican el archivo y la línea.
 
 ## El bucle de fotogramas de un juego
@@ -99,7 +99,7 @@ Elige uno de los tres modos de `--alloc` y escribe el juego para él (SUBSET.es.
 
 - **malloc** (el predeterminado): asigna al cargar, reutiliza objetos mientras se juega y libera con
   `v32.Delete` lo que ya no necesites. Una `List` de enemigos que se reutilizan (o se reemplazan y se
-  borran, como en `catch.cs`) no asigna nada por fotograma. v32cs avisa de las cadenas construidas en
+  borran, como en `catch.cs`) no asigna nada por fotograma. v32csharp avisa de las cadenas construidas en
   un bucle que nada libera; las cadenas que se pasan directamente a `Video.Print` o `Console.Write` no
   cuestan nada.
 - **arena**: asigna libremente durante un nivel, y luego `v32.ArenaRelease(mark)` al terminarlo.
@@ -123,14 +123,14 @@ analizador.
 v32sim, sus trazas y v32prof hablan en líneas de `.cs`:
 
 ```sh
-v32cs game.cs -g -o game.vbin           # then packrom, or Make.sh
+v32csharp game.cs -g -o game.vbin           # then packrom, or Make.sh
 v32sim --break=game.cs:42 bin/game.v32  # stops at that line, in the debugger
 ```
 
 `--keep-c` conserva el C junto al `.vbin`. Cada método de C# se convierte en una función de C con el
 nombre de su clase y su método (`Player_Update`; `Player_Update_s0` en el ensamblador, y por tanto en v32sim), lo que ayuda al leer perfiles y trazas.
 
-`--null-checks` comprueba null en cada acceso a un miembro (por defecto v32cs solo comprueba donde el
+`--null-checks` comprueba null en cada acceso a un miembro (por defecto v32csharp solo comprueba donde el
 hardware no lo detectaría), y `--no-bounds-check` quita las comprobaciones de índices de los arrays
 una vez que el juego funciona.
 
@@ -175,7 +175,7 @@ Synth.Note(1, Music.lead, 60, 30, 12);  // voice 1..12, instrument, MIDI note (6
 `Synth.VolumeVoice(voice, level)` cambia una voz sin detener la canción. El nivel 0 la silencia mientras su secuenciador
 sigue funcionando, y los niveles por voz se conservan al reiniciar la canción.
 
-v32cs escribe las formas de onda del banco junto a él como `v32synth_<wave>.wav` y las añade al
+v32csharp escribe las formas de onda del banco junto a él como `v32synth_<wave>.wav` y las añade al
 cartucho después de las líneas `#sound` del propio programa (con `--rom-xml`, la definición de la ROM y
 los scripts de compilación las incluyen).
 
@@ -230,7 +230,7 @@ y escriben memoria directamente desde C#.
 
 ## Las pruebas
 
-`make check` compila cada prueba y cada ejemplo con v32cs, v32cc y v32as, ejecuta cada uno en v32sim y
+`make check` compila cada prueba y cada ejemplo con v32csharp, v32cc y v32as, ejecuta cada uno en v32sim y
 compara la pantalla de texto con `tests/expected/`. Necesita esas tres herramientas y python3 (que se
 encuentran mediante `V32CC`, `V32AS`, `V32SIM`, `PATH`, o las carpetas hermanas de un árbol de
 v32tools). `make test` solo traduce, cuando faltan las herramientas. `UPDATE=1 sh tests/run.sh`

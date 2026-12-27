@@ -4,7 +4,7 @@
 #   make check        run the tests (tests/run.sh: needs v32cc, v32as and v32sim, from V32CC, V32AS
 #                     and V32SIM or PATH, and python3); `make test` is the same
 #   make i18ncheck    check that the Spanish and French pages keep pace with the English ones
-#   make mancheck     lint the man page
+#   make mancheck     lint the man pages (English, man/es/man1, man/fr/man1)
 #   make install      install the translator, its run time, the man page and the documents
 #                     (default: ~/bin, ~/share/v32csharp/lib, ~/man and ~/share/doc/v32csharp; with
 #                     PREFIX=... the v32tools layout below; DESTDIR, BINDIR, LIBDIR, MANDIR and DOCDIR
@@ -17,8 +17,8 @@
 #                         $(PREFIX)/share/man/man1/v32csharp.1
 #                     the same layout `cmake --install` uses (see CMakeLists.txt)
 #   make sysuninstall the reverse
-#   make version      stamp the version of inc/v32csharp.h where it is repeated (the man page's .TH
-#                     line, the README's Version line); VERSION=YYYYMMDD-status (or V=) writes that
+#   make version      stamp the version of inc/v32csharp.h where it is repeated (the .TH line of the
+#                     man pages and the Version line of the READMEs, in every language); VERSION=YYYYMMDD-status (or V=) writes that
 #                     one first [MANDATE="Month d, yyyy"]
 #   make dist         pack what is built (run make first) into v32csharp-<version>-<os>-<arch>.zip, laid
 #                     out for unpacking into <Program Files>/Vircon32/v32tools (DISTZIP=name, DIST_OS=,
@@ -70,6 +70,7 @@ RUNTIME = lib/$(PROJ)/csrt.h lib/$(PROJ)/csrt.c lib/$(PROJ)/System.cs lib/$(PROJ
 DOCS    = README.md README.es.md README.fr.md CHANGELOG.md LICENSE $(PAGES)
 PAGES   = $(foreach p,USAGE SUBSET,docs/$(p).md docs/$(p).es.md docs/$(p).fr.md)
 MANPAGE = man/man1/$(PROJ).1
+MANPAGES = $(MANPAGE) $(wildcard man/es/man1/$(PROJ).1 man/fr/man1/$(PROJ).1)
 
 all: $(BIN)
 
@@ -98,7 +99,7 @@ test: $(BIN) mancheck i18ncheck
 	OPTIONAL=1 sh tests/run.sh $(BIN)
 
 mancheck:
-	@sh tests/mancheck.sh $(MANPAGE)
+	@sh tests/mancheck.sh $(MANPAGES)
 
 # the Spanish and French pages keep pace with the English ones
 i18ncheck:
@@ -110,16 +111,27 @@ version:
 	case "$$v" in *[!A-Za-z0-9._+-]*) echo "make version: '$$v' is not a valid version (letters, digits and . _ + - only)" >&2; exit 1 ;; esac
 	@sed 's/^\(#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*\)"[^"]*"/\1"$(VERSION)"/' inc/$(PROJ).h > inc/$(PROJ).h.tmp && \
 	    if cmp -s inc/$(PROJ).h inc/$(PROJ).h.tmp; then rm -f inc/$(PROJ).h.tmp; else mv inc/$(PROJ).h.tmp inc/$(PROJ).h; echo "stamped inc/$(PROJ).h"; fi
-	@for f in $(MANPAGE); do \
-	    sed 's/^\(\.TH [^ ]* [^ ]*\) "[^"]*" "v32cs[a-z]* [^"]*"/\1 "$(MANDATE)" "$(PROJ) $(VERSION)"/' "$$f" > "$$f.tmp" || exit 1; \
+	@set -- $$(echo '$(MANDATE)' | tr -d ,); \
+	n=$$(echo January February March April May June July August September October November December | tr ' ' '\n' | grep -n -x "$$1" | cut -d: -f1); \
+	if [ -z "$$n" ] || [ -z "$$3" ]; then echo "make version: MANDATE='$(MANDATE)' is not \"Month d, yyyy\"" >&2; exit 1; fi; \
+	es="$$2 de $$(echo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre | cut -d' ' -f$$n) de $$3"; \
+	fr="$$2 $$(echo janvier février mars avril mai juin juillet août septembre octobre novembre décembre | cut -d' ' -f$$n) $$3"; \
+	if [ "$$2" = 1 ]; then fr="1er $${fr#1 }"; fi; \
+	for f in $(MANPAGES); do \
+	    case "$$f" in man/es/*) d=$$es ;; man/fr/*) d=$$fr ;; *) d='$(MANDATE)' ;; esac; \
+	    sed "s/^\(\.TH [^ ]* [^ ]*\) \"[^\"]*\" \"$(PROJ) [^\"]*\"/\1 \"$$d\" \"$(PROJ) $(VERSION)\"/" "$$f" > "$$f.tmp" || exit 1; \
 	    if cmp -s "$$f" "$$f.tmp"; then rm -f "$$f.tmp"; else mv "$$f.tmp" "$$f"; echo "stamped $$f"; fi; \
 	done
-	@sed 's/^Version: `[^`]*`/Version: `$(VERSION)`/' README.md > README.md.tmp && \
-	    if cmp -s README.md README.md.tmp; then rm -f README.md.tmp; else mv README.md.tmp README.md; echo "stamped README.md"; fi
-	@echo "v32csharp $(VERSION)"
+	@for f in README.md README.es.md README.fr.md; do \
+	    [ -f "$$f" ] || continue; \
+	    sed -e 's/^Version: `[^`]*`/Version: `$(VERSION)`/' -e 's/^Versión: `[^`]*`/Versión: `$(VERSION)`/' \
+	        -e 's/^Version : `[^`]*`/Version : `$(VERSION)`/' "$$f" > "$$f.tmp" || exit 1; \
+	    if cmp -s "$$f" "$$f.tmp"; then rm -f "$$f.tmp"; else mv "$$f.tmp" "$$f"; echo "stamped $$f"; fi; \
+	done
+	@echo "$(PROJ) $(VERSION)"
 	@grep -H '^#define[[:space:]]*V32CSHARP_VERSION' inc/$(PROJ).h
-	@grep -H '^\.TH' $(MANPAGE)
-	@grep -H '^Version:' README.md
+	@grep -H '^\.TH' $(MANPAGES)
+	@grep -H -E '^(Version|Versión) ?:' $(wildcard README.md README.es.md README.fr.md)
 
 # ---- installation -------------------------------------------------------------------------------
 install: all

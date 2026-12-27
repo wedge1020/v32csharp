@@ -2,8 +2,8 @@
 
 **English** | [Español](SUBSET.es.md) | [Français](SUBSET.fr.md) <!-- langlinks -->
 
-This is the C# that v32cs accepts: what works, what works differently on Vircon32, and what is
-left out. v32cs translates it to C for v32cc (`--hosted`), so the rules come from two places:
+This is the C# that v32csharp accepts: what works, what works differently on Vircon32, and what is
+left out. v32csharp translates it to C for v32cc (`--hosted`), so the rules come from two places:
 the C# language, and a console where every value is one 32-bit word and there are 4 million
 words of memory and no operating system.
 
@@ -28,7 +28,7 @@ text screen, and waits.
 | `int`, `uint` | 32 bits | as in C# |
 | `short`, `ushort`, `byte`, `sbyte`, `char` | one word each | values wrap to their range as in C# (`(byte)300` is 44) |
 | `bool` | one word | `true` is 1 |
-| `long`, `ulong` | 64 bits (two words) | v32cs passes `--long-long=64` to v32cc when the program uses them; slower than `int` |
+| `long`, `ulong` | 64 bits (two words) | v32csharp passes `--long-long=64` to v32cc when the program uses them; slower than `int` |
 | `float` | 32 bits | as in C# |
 | `double` | 32 bits | **the same as `float`**: Vircon32 has no 64-bit floats |
 | `decimal` | | not supported |
@@ -36,7 +36,7 @@ text screen, and waits.
 | `object` | a reference | value types are boxed when stored in one |
 | `T[]`, `T[,]` | a reference | bounds-checked (`--no-bounds-check` turns the checks off); `Length`, `Rank`, `GetLength(d)`, `GetUpperBound(d)`; no `[,,]` |
 
-Integer division by zero throws `DivideByZeroException` (the hardware would halt): v32cs emits
+Integer division by zero throws `DivideByZeroException` (the hardware would halt): v32csharp emits
 the check. `checked` and `unchecked` blocks are accepted, and arithmetic always wraps.
 
 `float` and `double` print the way .NET prints them: the shortest text that reads back as the
@@ -85,8 +85,8 @@ same value (`0.33333334`, `3.4028235E+38`).
 - **`using`** statements and declarations call `Dispose()` on the way out, in both exception
   modes.
 - **Preprocessor**: `#if`, `#elif`, `#else`, `#endif`, `#define`, `#undef`, `#region`,
-  `#error`, `#warning`. `V32CS` and `VIRCON32` are always defined, and `V32CS_MALLOC`,
-  `V32CS_ARENA` or `V32CS_GC`, and `V32CS_EXCEPTIONS`, by the options.
+  `#error`, `#warning`. `V32CSHARP` and `VIRCON32` are always defined, and `V32CSHARP_MALLOC`,
+  `V32CSHARP_ARENA` or `V32CSHARP_GC`, and `V32CSHARP_EXCEPTIONS`, by the options.
 
 ## The library
 
@@ -160,7 +160,7 @@ Nothing is collected unless you ask for it, as in v32c++. `--alloc` picks the st
   `IDisposable`, so deleting a `List`, `Dictionary`, `Queue`, `Stack` or `StringBuilder` frees
   its storage too (but not the objects in it). `v32.Free(obj)` frees one object without
   `Dispose()`. Strings that are passed straight to `Console.Write` or `Video.Print` live in
-  scratch space and need no freeing; v32cs warns about a string made in a loop that nothing
+  scratch space and need no freeing; v32csharp warns about a string made in a loop that nothing
   frees (`-Wno-alloc` silences that).
 - `--alloc=arena`: everything comes from one block. `v32.ArenaMark()` notes where the arena is,
   and `v32.ArenaRelease(mark)` frees everything allocated since, at once: a level, a frame, a
@@ -231,7 +231,7 @@ an error that names the option.
 | finalizers | `Dispose()` and `v32.Delete` |
 | `string.Format` with a format that is not a constant | interpolation, or `StringBuilder` |
 
-v32cs reports each of these by name rather than misreading it.
+v32csharp reports each of these by name rather than misreading it.
 
 ## Differences to keep in mind
 

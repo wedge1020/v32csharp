@@ -1,6 +1,17 @@
-# v32cs changes
+# v32csharp changes
 
-Newest first. The version string is `V32CS_VERSION` in `inc/v32cs.h` (`v32cs --version`).
+Newest first. The version string is `V32CS_VERSION` in `inc/v32csharp.h` (`v32csharp --version`). Until 2026-12-27 the project and
+the program were called v32cs; the entries below that date keep the old name.
+
+## 2026-12-27 (version `20261227-dev`)
+
+- **v32cs is now v32csharp**: the program, the project, its repository (github.com/wedge1020/v32csharp), the man page
+  (`man v32csharp`, in English, Spanish and French) and the documents. The README, docs/ and the man pages say v32csharp
+  throughout.
+- `make version` stamps the Spanish and French man pages and READMEs too, as V32BASIC's does: they still said `20261224-dev`.
+  `make mancheck` (and so `make test`) lints the three man pages, with the translated pages' UTF-8 and section names allowed.
+- Docs: the READMEs (English, Spanish, French) say that on Windows `cmake --install` copies the DLLs v32csharp loads from MSYS2
+  beside it (CMake 3.21 or later). `make check` 42 passed.
 
 ## 2026-12-26 (version `20261226-dev`)
 
