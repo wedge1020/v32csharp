@@ -1,22 +1,22 @@
 '\" -*- coding: UTF-8 -*-
-.TH V32CS 1 "24 de diciembre de 2026" "v32cs 20261224-dev" "Manual de v32cs"
+.TH V32CSHARP 1 "24 de diciembre de 2026" "v32csharp 20261224-dev" "Manual de v32csharp"
 .SH NOMBRE
-v32cs \- un subconjunto de C# para la consola Vircon32, traducido a C para v32cc
+v32csharp \- un subconjunto de C# para la consola Vircon32, traducido a C para v32cc
 .SH SINOPSIS
-.B v32cs
+.B v32csharp
 .RI [ opciones ]
 .IR archivo.cs ...
 .RB [ \-o
 .IR salida.c | salida.asm | salida.vbin ]
 .SH DESCRIPCIÓN
-.B v32cs
+.B v32csharp
 lee un programa en C#, uno o más archivos
 .I .cs
 con un
 .B static void Main()
 en una clase, y escribe un único archivo C99 para
 .BR "v32cc \-\-hosted" .
-El C incluye el entorno de ejecución de v32cs
+El C incluye el entorno de ejecución de v32csharp
 .RI ( csrt.h " y " csrt.c ),
 y la biblioteca
 .RI ( System.cs ", " Collections.cs " y " Vircon32.cs )
@@ -25,14 +25,14 @@ Con un nombre de salida
 .I .asm
 o
 .IR .vbin ,
-v32cs ejecuta v32cc (y v32as) por sí mismo.
+v32csharp ejecuta v32cc (y v32as) por sí mismo.
 .PP
 Las clases con herencia simple, interfaces, structs, enums, propiedades, indexadores,
 operadores, genéricos, delegados, lambdas con capturas, eventos, expresiones y patrones
 switch, la interpolación de cadenas, los iteradores (yield), List, Dictionary, Queue, Stack y
 StringBuilder funcionan como en C#.
 LINQ, async, la reflexión, dynamic, los tipos de valor anulables y las tuplas se dejan fuera,
-y v32cs los nombra cuando los encuentra.
+y v32csharp los nombra cuando los encuentra.
 .I docs/SUBSET.md
 describe el lenguaje por completo.
 .PP
@@ -65,7 +65,7 @@ no lo ejecuta).
 .BI \-\-opt= ruta
 El v32opt que se ejecuta; si no,
 .BR $V32OPT ,
-el que está junto a v32cs, o
+el que está junto a v32csharp, o
 .BR PATH .
 .TP
 .B \-\-no\-line\-markers
@@ -80,7 +80,7 @@ o
 .BI \-\-cc= ruta ", \-\-as=" ruta
 El v32cc y el v32as que se ejecutan (predeterminado:
 .BR $V32CC " y " $V32AS ,
-los que están junto a v32cs, y luego
+los que están junto a v32csharp, y luego
 .BR PATH ).
 .TP
 .BI \-\-cc\-opt= opc
@@ -101,7 +101,7 @@ y escribe
 y
 .I Make.bat
 junto al programa, que reconstruyen el cartucho completo.
-Nunca reemplazan un archivo que v32cs no haya escrito.
+Nunca reemplazan un archivo que v32csharp no haya escrito.
 .TP
 .B \-\-no\-build\-scripts
 Con
@@ -150,11 +150,11 @@ El puerto de mando de un teclado v32kbd para Console.ReadLine (predeterminado 2,
 Define
 .I nombre
 para #if.
-.BR V32CS " y " VIRCON32
+.BR V32CSHARP " y " VIRCON32
 están siempre definidos, y
-.BR V32CS_MALLOC ", " V32CS_ARENA " o " V32CS_GC ,
+.BR V32CSHARP_MALLOC ", " V32CSHARP_ARENA " o " V32CSHARP_GC ,
 y
-.BR V32CS_EXCEPTIONS ,
+.BR V32CSHARP_EXCEPTIONS ,
 siguen a las opciones.
 .TP
 .B \-Werror
@@ -206,24 +206,24 @@ son constantes.
 .BR V32CC ", " V32AS
 El v32cc y el v32as que se ejecutan.
 .TP
-.B V32CS_LIB
-La carpeta del entorno de ejecución y de la biblioteca, en lugar de la que se encuentra junto a v32cs.
+.B V32CSHARP_LIB
+La carpeta del entorno de ejecución y de la biblioteca, en lugar de la que se encuentra junto a v32csharp.
 .SH ESTADO DE SALIDA
 0 cuando se escribió la salida, 1 cuando el programa tiene errores o falló un paso posterior,
 2 para una línea de órdenes incorrecta.
 .SH EJEMPLOS
 .EX
-v32cs hello.cs                         # hello.c
-v32cs hello.cs \-o hello.vbin           # also v32cc \-\-hosted and v32as
-v32cs game.cs \-o obj/game.vbin \-\-rom\-xml=obj/game.xml
+v32csharp hello.cs                         # hello.c
+v32csharp hello.cs \-o hello.vbin           # also v32cc \-\-hosted and v32as
+v32csharp game.cs \-o obj/game.vbin \-\-rom\-xml=obj/game.xml
 \&./Make.sh                              # the cartridge: bin/game.v32
-v32cs game.cs \-\-alloc=gc \-\-exceptions \-o game.vbin
+v32csharp game.cs \-\-alloc=gc \-\-exceptions \-o game.vbin
 .EE
 .SH ARCHIVOS
 .TP
-.I include/v32cs/
-El entorno de ejecución y la biblioteca, junto a v32cs en una carpeta de v32tools, o en
-.I Vircon32/v32tools/include/v32cs
+.I include/v32csharp/
+El entorno de ejecución y la biblioteca, junto a v32csharp en una carpeta de v32tools, o en
+.I Vircon32/v32tools/include/v32csharp
 después de
 .BR "make sysinstall" .
 .SH VÉASE TAMBIÉN
