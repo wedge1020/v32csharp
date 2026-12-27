@@ -47,7 +47,7 @@ static class Program
         int count = 0, sum = 0;
         for (Linked l = head; l != null; l = l.Next) { count++; sum += l.P.X + l.Data[19]; if (l.Name != "n" + (300 - count)) Console.WriteLine("lost " + count); }
         Console.WriteLine($"{count} {sum} {round}");
-#if V32CS_GC
+#if V32CSHARP_GC
         Console.WriteLine(v32.HeapUsed() < 40000 && v32.GCCount() > 0 && !v32.GCIdle(1000000));
 #else
         Console.WriteLine(v32.GCCount() == 0 && !v32.GCIdle(0));

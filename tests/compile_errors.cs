@@ -1,4 +1,4 @@
-// compile_errors.cs -- what v32cs reports for code it cannot translate
+// compile_errors.cs -- what v32csharp reports for code it cannot translate
 #texture Sheet "gfx/sheet.png"
 #tone Tune "tone/test.tone"
 using System;

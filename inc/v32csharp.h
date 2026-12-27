@@ -1,21 +1,21 @@
-/* v32cs.h -- shared declarations of v32cs, the C# for Vircon32 compiler.
+/* v32csharp.h -- shared declarations of v32csharp, the C# for Vircon32 compiler.
  *
- * v32cs reads a subset of C# ("C# for Vircon32", docs/SUBSET.md) and writes C99 for
+ * v32csharp reads a subset of C# ("C# for Vircon32", docs/SUBSET.md) and writes C99 for
  * v32cc --hosted. The pipeline is lex.c (tokens, the preprocessor and the cartridge
  * hints) -> parse.c (a tree per file) -> sema.c (types, names, overloads, generics by
  * instantiation, checks) -> emit.c (C). The library the language needs (System.Object,
  * System.String, List<T>, Dictionary<K,V>, the exceptions, Console, Math, and the
- * Vircon32 namespace) is C# source in lib/v32cs/ *.cs, compiled with every program, plus
- * the C run time lib/v32cs/csrt.h and csrt.c. main.c is the command line and runs v32cc
+ * Vircon32 namespace) is C# source in lib/v32csharp/ *.cs, compiled with every program, plus
+ * the C run time lib/v32csharp/csrt.h and csrt.c. main.c is the command line and runs v32cc
  * and v32as when asked. */
-#ifndef V32CS_H
-#define V32CS_H
+#ifndef V32CSHARP_H
+#define V32CSHARP_H
 
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
 
-#define V32CS_VERSION "20261226-dev"
+#define V32CSHARP_VERSION "20261226-dev"
 
 /* ---- util.c --------------------------------------------------------------------------- */
 typedef struct {
@@ -45,7 +45,7 @@ void *vec_last(Vec *v);
 #define MAX_FILES 256
 extern const char *g_files[MAX_FILES];
 extern int g_nfiles;
-extern int g_nlib;                     /* files [0, g_nlib) are the library (lib/v32cs/ *.cs) */
+extern int g_nlib;                     /* files [0, g_nlib) are the library (lib/v32csharp/ *.cs) */
 int  add_file(const char *path);
 const char *line_file(int line);
 int  line_no(int line);

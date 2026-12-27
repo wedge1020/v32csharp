@@ -2,7 +2,7 @@
  * share. Expressions are typed as they are translated to C. */
 #ifndef EMIT_INT_H
 #define EMIT_INT_H
-#include "v32cs.h"
+#include "v32csharp.h"
 
 typedef struct Scope Scope;
 struct Scope {

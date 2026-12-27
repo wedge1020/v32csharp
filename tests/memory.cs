@@ -14,7 +14,7 @@ class Program
     static Node keep;
     static void Main()
     {
-#if V32CS_ARENA
+#if V32CSHARP_ARENA
         int start = v32.ArenaMark();
 #endif
         var list = new List<string>();
@@ -41,7 +41,7 @@ class Program
             sum += n.V;
         }
         Console.WriteLine($"{list.Count} {list[0]} {list[199]} {sum}");
-#if V32CS_ARENA
+#if V32CSHARP_ARENA
         // the arena frees nothing until v32.ArenaRelease: everything made is still there
         Console.WriteLine(v32.HeapUsed() > 200000 ? "arena kept it all" : "arena small " + v32.HeapUsed());
         v32.ArenaRelease(start);

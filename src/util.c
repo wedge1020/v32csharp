@@ -1,7 +1,7 @@
-/* util.c -- buffers, allocation, files and diagnostics for v32cs. */
+/* util.c -- buffers, allocation, files and diagnostics for v32csharp. */
 #include <stdlib.h>
 #include <string.h>
-#include "v32cs.h"
+#include "v32csharp.h"
 
 const char *g_files[MAX_FILES];
 int g_nfiles;
@@ -161,7 +161,7 @@ static void where(int line)
     if (line > 0)
         fprintf(stderr, "%s:%d: ", line_file(line), line_no(line));
     else
-        fprintf(stderr, "v32cs: ");
+        fprintf(stderr, "v32csharp: ");
 }
 
 /* the same error at the same place once: an expression can be looked at more than once */
@@ -246,7 +246,7 @@ void note_at(int line, const char *fmt, ...)
 void fatal(const char *fmt, ...)
 {
     va_list ap;
-    fprintf(stderr, "v32cs: ");
+    fprintf(stderr, "v32csharp: ");
     va_start(ap, fmt);
     vfprintf(stderr, fmt, ap);
     va_end(ap);

@@ -1,4 +1,4 @@
-// System.cs -- the part of the .NET library v32cs provides, read with every program.
+// System.cs -- the part of the .NET library v32csharp provides, read with every program.
 //
 // Members marked [Native("name")] are C functions of the run time (csrt.c), or of v32cc's
 // own headers; [Borrow] marks the ones that only look at their strings and arrays while
@@ -289,7 +289,7 @@ namespace System
         [Native("cs_str_concat3")] public static extern string Concat(string a, string b, string c);
         [Native("cs_str_fromchars")] public static extern string FromChars(char[] chars);
         [Native("cs_str_repeat")] public static extern string Repeat(char c, int count);
-        // new string(...): v32cs turns these into calls of __New
+        // new string(...): v32csharp turns these into calls of __New
         [Native("cs_str_fromchars")] public static extern string __New(char[] chars);
         [Native("cs_str_fromchars3")] public static extern string __New(char[] chars, int start, int length);
         [Native("cs_str_repeat")] public static extern string __New(char c, int count);

@@ -1,6 +1,6 @@
-/* csrt.c -- the v32cs run-time library.
+/* csrt.c -- the v32csharp run-time library.
  *
- * Included at the end of every program v32cs writes (see csrt.h), and compiled with it by
+ * Included at the end of every program v32csharp writes (see csrt.h), and compiled with it by
  * v32cc --hosted. The console is v32term's 80x24 text screen, set up the first time the
  * program writes to it; keys come from a v32kbd keyboard on CS_KBD_PORT, with gamepad 0
  * as a fallback and the on-screen keyboard for ReadLine.
@@ -233,7 +233,7 @@ static int cs_gc_runs;
 static int *cs_gc_mstack;
 static int cs_gc_overflow;
 
-/* the program's own roots: {address, words} pairs, ended by {0, 0} (written by v32cs) */
+/* the program's own roots: {address, words} pairs, ended by {0, 0} (written by v32csharp) */
 extern void *const cs_gc_roots[];
 
 static void cs_heap_init(void)
@@ -2935,7 +2935,7 @@ void cs_synth_volume_voice(int v, int l) { (void)v; (void)l; cs_no_synth(); }
 #include <v32card.h>
 
 #ifndef CS_SAVEID
-#define CS_SAVEID "V32CS"
+#define CS_SAVEID "V32CS"   /* kept from the v32cs days: the cards already written stay readable */
 #endif
 #define CS_SAVE_MAGIC 0x56334353        /* "V3CS" */
 

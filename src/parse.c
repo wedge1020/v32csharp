@@ -2,7 +2,7 @@
  * deep copies sema makes of a generic type for each instance. */
 #include <stdlib.h>
 #include <string.h>
-#include "v32cs.h"
+#include "v32csharp.h"
 
 typedef struct {
     TokList *tl;

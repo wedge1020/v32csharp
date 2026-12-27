@@ -4,7 +4,7 @@
  * are typed as emit.c translates them. */
 #include <stdlib.h>
 #include <string.h>
-#include "v32cs.h"
+#include "v32csharp.h"
 
 Program *g_prog;
 Opts g_opts = {.alloc = ALLOC_MALLOC, .bounds_check = 1, .line_markers = 1, .kbd_port = 2};

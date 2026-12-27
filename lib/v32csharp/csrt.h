@@ -1,6 +1,6 @@
-/* csrt.h -- the v32cs run-time library, declarations.
+/* csrt.h -- the v32csharp run-time library, declarations.
  *
- * Every C file v32cs writes starts with #include "csrt.h" and ends with #include "csrt.c":
+ * Every C file v32csharp writes starts with #include "csrt.h" and ends with #include "csrt.c":
  * the program and its run time are one translation unit for v32cc --hosted.
  *
  * Objects are C structs whose first word points to their type's descriptor (cs_type,
@@ -23,7 +23,7 @@
 #include <v32synth.h>
 #endif
 
-/* C#'s long: 64 bits when v32cc runs with --long-long=64 (v32cs asks for it when the program
+/* C#'s long: 64 bits when v32cc runs with --long-long=64 (v32csharp asks for it when the program
    uses long), else one word, so the run time builds without long long warnings */
 #if defined(__V32CC_LONG_LONG__) && __V32CC_LONG_LONG__ == 64
 typedef long long cs_long;

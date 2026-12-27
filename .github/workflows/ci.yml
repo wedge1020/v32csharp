@@ -25,7 +25,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# TOOLCHAIN: where the v32cc, v32as and v32sim sources come from (v32cs
+# TOOLCHAIN: where the v32cc, v32as and v32sim sources come from (v32csharp
 # 20261217-dev needs their 20261217-dev versions or later: <v32synth.h>)
 env:
   V32CC_REPO: wedge1020/v32cc
@@ -50,17 +50,17 @@ jobs:
         run: |
           make dist DISTZIP=ci-package.zip
           mkdir unpacked && (cd unpacked && unzip -q ../ci-package.zip)
-          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CS_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32cs.h | head -n 1)"
+          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32csharp.h | head -n 1)"
       - name: make sysinstall into a staging folder, and run it from there
         run: |
           make sysinstall DESTDIR="$PWD/stage"
           find stage -type f | sort
-          stage/usr/local/bin/v32cs --print-runtime-dir
-          test -f "$(stage/usr/local/bin/v32cs --print-runtime-dir)/csrt.h"
+          stage/usr/local/bin/v32csharp --print-runtime-dir
+          test -f "$(stage/usr/local/bin/v32csharp --print-runtime-dir)/csrt.h"
           make sysuninstall DESTDIR="$PWD/stage"
           test -z "$(find stage -type f)"
       - name: Build with clang (warnings are errors)
-        run: make -j"$(nproc)" CC=clang CFLAGS="-O2 -Werror -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -std=gnu99" BUILD=build-clang BIN=bin-clang/v32cs
+        run: make -j"$(nproc)" CC=clang CFLAGS="-O2 -Werror -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -std=gnu99" BUILD=build-clang BIN=bin-clang/v32csharp
       - name: Build and test with CMake
         run: |
           cmake -S . -B build-cmake
@@ -123,13 +123,13 @@ jobs:
         run: |
           make dist DISTZIP=ci-package.zip
           mkdir unpacked && (cd unpacked && unzip -q ../ci-package.zip)
-          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CS_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32cs.h | head -n 1)"
-          sh tests/run.sh unpacked/v32cs
+          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32csharp.h | head -n 1)"
+          sh tests/run.sh unpacked/v32csharp
       - name: Keep the test output on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: v32cs-tests-out
+          name: v32csharp-tests-out
           path: tests/out/
           retention-days: 3
 
@@ -142,7 +142,7 @@ jobs:
       - run: |
           make dist DISTZIP=ci-package.zip
           mkdir unpacked && (cd unpacked && unzip -q ../ci-package.zip)
-          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CS_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32cs.h | head -n 1)"
+          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32csharp.h | head -n 1)"
       - run: cmake -S . -B build-cmake && cmake --build build-cmake && ctest --test-dir build-cmake --output-on-failure
 
   windows:
@@ -163,8 +163,19 @@ jobs:
       - run: |
           make dist DISTZIP=ci-package.zip
           mkdir unpacked && (cd unpacked && unzip -q ../ci-package.zip)
-          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CS_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32cs.h | head -n 1)"
+          sh tests/package_test.sh unpacked "$(sed -n 's/^#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/v32csharp.h | head -n 1)"
       - run: cmake -S . -B build-cmake -G "MSYS Makefiles" && cmake --build build-cmake && ctest --test-dir build-cmake --output-on-failure
+      # cmake --install puts beside the program the DLLs it loads from UCRT64
+      # (as a rule none, for this plain C program) and none of Windows' own:
+      # cmake/V32WindowsRuntime.cmake.
+      - name: CMake install, with the runtime DLLs
+        run: |
+          cmake --install build-cmake --prefix "$PWD/stage"
+          ls -l stage/v32tools
+          [ -f stage/v32tools/v32csharp.exe ] || { echo "::error::v32csharp.exe was not installed"; exit 1; }
+          if ls stage/v32tools | grep -i -E '^(kernel32|kernelbase|ntdll|ucrtbase|msvcrt|user32|gdi32|advapi32|shell32|ole32|ws2_32|api-ms-|ext-ms-).*[.]dll$'; then
+            echo "::error::a Windows system DLL was installed"; exit 1
+          fi
 
   openbsd:
     name: OpenBSD (may fail)
@@ -176,4 +187,4 @@ jobs:
         with:
           usesh: true
           prepare: pkg_add gmake
-          run: gmake && ./bin/v32cs --version && ./bin/v32cs samples/hello.cs -o /tmp/hello.c
+          run: gmake && ./bin/v32csharp --version && ./bin/v32csharp samples/hello.cs -o /tmp/hello.c

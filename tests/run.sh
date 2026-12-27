@@ -1,7 +1,7 @@
 #!/bin/sh
-# tests/run.sh -- builds each test and sample with v32cs, v32cc and v32as, runs it in v32sim and
+# tests/run.sh -- builds each test and sample with v32csharp, v32cc and v32as, runs it in v32sim and
 # compares the text screen with tests/expected/NAME.txt.
-#   sh tests/run.sh [v32cs]: the translator to test (default: bin/v32cs, the build's)
+#   sh tests/run.sh [v32csharp]: the translator to test (default: bin/v32csharp, the build's)
 #   V32CC, V32AS, V32SIM: the tools (default: from PATH, then the builds of the sibling folders
 #     ../v32cc, ../v32as and ../v32sim, as v32tools lays the tools out under tools/)
 #   OPTIONAL=1: when a tool (or python3) is missing, only translate the samples and tests to C,
@@ -10,7 +10,7 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 top=$(cd "$here/.." && pwd)
-cs=${1:-"$top/bin/v32cs"}
+cs=${1:-"$top/bin/v32csharp"}
 [ -f "$cs" ] || [ ! -f "$cs.exe" ] || cs="$cs.exe"
 case "$cs" in /*) ;; */*) cs="$(pwd)/$cs" ;; esac
 sibling() {   # NAME: NAME on PATH, else ../NAME/bin/NAME[.exe] beside this project, else NAME
@@ -68,8 +68,8 @@ check() {   # NAME: compare $out/NAME.txt with expected/NAME.txt
     fi
 }
 
-# build NAME SOURCE [v32cs options...]: the cartridge $out/NAME.v32 (no textures or sounds); the
-# messages of v32cs go to $out/NAME.txt
+# build NAME SOURCE [v32csharp options...]: the cartridge $out/NAME.v32 (no textures or sounds); the
+# messages of v32csharp go to $out/NAME.txt
 build() {
     name=$1; src=$2; shift 2
     if ! (cd "$(dirname "$src")" && "$cs" "$@" "$src" -o "$out/$name.vbin") >"$out/$name.txt" 2>&1; then
@@ -78,7 +78,7 @@ build() {
     python3 -I "$here/mkcart.py" "$out/$name.vbin" "$out/$name.v32"
 }
 
-# run NAME SOURCE FRAMES [v32cs options...]
+# run NAME SOURCE FRAMES [v32csharp options...]
 run() {
     name=$1; src=$2; frames=$3; shift 3
     build "$name" "$src" "$@" || return
@@ -171,7 +171,7 @@ fi
 check catch
 
 # Make.sh and Make.bat: written beside the program with --rom-xml, with the options passed on;
-# never over a script v32cs did not write; none with --no-build-scripts
+# never over a script v32csharp did not write; none with --no-build-scripts
 bs="$out/buildscripts"
 rm -rf "$bs"; mkdir -p "$bs/a/gfx" "$bs/a/sfx" "$bs/b"
 awk '{ print } NR == 9 { print "#tone TestTones \"sfx/test.tone\"" }' "$top/samples/catch.cs" >"$bs/a/game.cs"
@@ -182,8 +182,8 @@ cp "$top/samples/hello.cs" "$bs/b/game.cs"
 {
     ( cd "$bs/a" && "$cs" game.cs --alloc=gc -o obj/game.vbin --rom-xml=obj/game.xml ) || echo "build a failed"
     LC_ALL=C ls "$bs/a" | tr '\n' ' '; echo
-    grep -E '^"\$V32CS"|^"\$(TEXCONV|SNDCONV|PACKROM)"' "$bs/a/Make.sh"
-    tr -d '\r' <"$bs/a/Make.bat" | grep -E '^"%V32CS%"|^"%(TEXCONV|SNDCONV|PACKROM)%"'
+    grep -E '^"\$V32CSHARP"|^"\$(TEXCONV|SNDCONV|PACKROM)"' "$bs/a/Make.sh"
+    tr -d '\r' <"$bs/a/Make.bat" | grep -E '^"%V32CSHARP%"|^"%(TEXCONV|SNDCONV|PACKROM)%"'
     [ -x "$bs/a/Make.sh" ] && echo "Make.sh is executable"
     echo 'echo my own' >"$bs/b/Make.sh"
     ( cd "$bs/b" && "$cs" game.cs -o obj/game.vbin --rom-xml=obj/game.xml ) 2>&1 | sed "s|$bs/||"

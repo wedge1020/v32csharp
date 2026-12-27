@@ -1,6 +1,6 @@
-// hello.cs -- the smallest v32cs program: text on the console
-//   v32cs hello.cs -o hello.vbin    (then packrom, or tests/mkcart.py, makes the cartridge)
-#title "v32cs hello"
+// hello.cs -- the smallest v32csharp program: text on the console
+//   v32csharp hello.cs -o hello.vbin    (then packrom, or tests/mkcart.py, makes the cartridge)
+#title "v32csharp hello"
 using System;
 
 static class Program

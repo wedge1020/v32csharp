@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "v32cs.h"
+#include "v32csharp.h"
 
 const char *kw_names[] = {
 #define KWSTR(n) #n,
@@ -520,7 +520,7 @@ static void lex(Lexer *L)
             t.kind = t.kw >= 0 ? TK_KW : TK_ID;
             t.text = xstrndup(s, (int)(L->p - s));
         } else if (c >= 0x80) {
-            error_at(L->line, "only ASCII letters, digits and _ make names in v32cs");
+            error_at(L->line, "only ASCII letters, digits and _ make names in v32csharp");
             utf8(&L->p);
             continue;
         } else if (isdigit(c) || (c == '.' && isdigit((unsigned char)L->p[1]))) {

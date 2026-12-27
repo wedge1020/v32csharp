@@ -1,9 +1,9 @@
-/* main.c -- the v32cs command line.
+/* main.c -- the v32csharp command line.
  *
- *   v32cs [options] FILE.cs... [-o OUT]
+ *   v32csharp [options] FILE.cs... [-o OUT]
  *
  * OUT ending in .c (the default, the first file's name with .c) is the C for v32cc. Ending
- * in .asm, v32cs also runs v32cc --hosted on it; ending in .vbin, v32as after that. */
+ * in .asm, v32csharp also runs v32cc --hosted on it; ending in .vbin, v32as after that. */
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -19,7 +19,7 @@
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
-#include "v32cs.h"
+#include "v32csharp.h"
 #include "tmx.h"
 
 #ifndef PATH_MAX
@@ -39,7 +39,7 @@ static char *abs_path(const char *p)
 #endif
 }
 
-/* the folder the v32cs binary is in (symbolic links resolved), or NULL */
+/* the folder the v32csharp binary is in (symbolic links resolved), or NULL */
 static char *self_dir(void)
 {
     char buf[PATH_MAX], *path = NULL, *slash;
@@ -104,19 +104,21 @@ static int is_dir(const char *p)
     return stat(p, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-/* the run-time directory (csrt.h, csrt.c and the library's .cs files): $V32CS_LIB, else the
+/* the run-time directory (csrt.h, csrt.c and the library's .cs files): $V32CSHARP_LIB, else the
  * first of these, from the binary's folder, that holds csrt.h:
- *   ../lib/v32cs                       the source tree (bin/v32cs)
- *   include/v32cs                      a release zip / Windows v32tools folder (v32cs.exe beside include/)
- *   ../Vircon32/v32tools/include/v32cs `make sysinstall` (or install with PREFIX=) under any prefix
- *   ../share/v32cs/lib                 `make install` with no PREFIX (~/bin/v32cs)
- * then the folder it was built for (V32CS_LIBDIR), then the source tree's lib */
+ *   ../lib/v32csharp                       the source tree (bin/v32csharp)
+ *   include/v32csharp                      a release zip / Windows v32tools folder (v32csharp.exe beside include/)
+ *   ../Vircon32/v32tools/include/v32csharp `make sysinstall` (or install with PREFIX=) under any prefix
+ *   ../share/v32csharp/lib                 `make install` with no PREFIX (~/bin/v32csharp)
+ * then the folder it was built for (V32CSHARP_LIBDIR), then the source tree's lib */
 static char *find_runtime(void)
 {
     static const char *const rel[] = {
-        "../lib/v32cs", "include/v32cs", "../Vircon32/v32tools/include/v32cs", "../share/v32cs/lib"
+        "../lib/v32csharp", "include/v32csharp", "../Vircon32/v32tools/include/v32csharp", "../share/v32csharp/lib"
     };
-    const char *env = getenv("V32CS_LIB");
+    const char *env = getenv("V32CSHARP_LIB");
+    if (!env || !*env)
+        env = getenv("V32CS_LIB");   /* its name before the rename */
     char *dir, *c;
     size_t i;
     if (env && *env)
@@ -135,11 +137,11 @@ static char *find_runtime(void)
                 return r;
             }
         }
-#ifdef V32CS_LIBDIR
-    if (is_file(V32CS_LIBDIR "/csrt.h"))
-        return xstrdup(V32CS_LIBDIR);
+#ifdef V32CSHARP_LIBDIR
+    if (is_file(V32CSHARP_LIBDIR "/csrt.h"))
+        return xstrdup(V32CSHARP_LIBDIR);
 #endif
-    return xstrdup("lib/v32cs");
+    return xstrdup("lib/v32csharp");
 }
 
 static char *find_tool(const char *given, const char *envname, const char *name)
@@ -192,7 +194,7 @@ static int run(char **argv)
     vec_push(&q, NULL);
     st = _spawnvp(_P_WAIT, argv[0], (const char *const *)q.v);
     if (st < 0) {
-        fprintf(stderr, "v32cs: cannot run %s\n", argv[0]);
+        fprintf(stderr, "v32csharp: cannot run %s\n", argv[0]);
         return 127;
     }
     return (int)st;
@@ -203,7 +205,7 @@ static int run(char **argv)
         fatal("cannot start %s", argv[0]);
     if (pid == 0) {
         execvp(argv[0], argv);
-        fprintf(stderr, "v32cs: cannot run %s\n", argv[0]);
+        fprintf(stderr, "v32csharp: cannot run %s\n", argv[0]);
         _exit(127);
     }
     if (waitpid(pid, &st, 0) < 0)
@@ -243,9 +245,9 @@ static char *real_dir(const char *path)
 
 static void usage(FILE *f)
 {
-    fputs("Usage: v32cs [options] FILE.cs...\n"
+    fputs("Usage: v32csharp [options] FILE.cs...\n"
           "  Translates a C# program (the subset in docs/SUBSET.md) to C for v32cc --hosted,\n"
-          "  and on request compiles and assembles it (man v32cs, docs/USAGE.md).\n"
+          "  and on request compiles and assembles it (man v32csharp, docs/USAGE.md).\n"
           "\n"
           "Output:\n"
           "  -o FILE            FILE.c: the C (the default is the first file's name with .c)\n"
@@ -255,12 +257,12 @@ static void usage(FILE *f)
           "                     output) and v32cc -g / v32as -g on the later steps\n"
           "  --no-line-markers  no #line markers\n"
           "  --keep-c           keep the .c file when the output is .asm or .vbin\n"
-          "  --cc=PATH          v32cc to run (default: $V32CC, beside v32cs, or PATH)\n"
-          "  --as=PATH          v32as to run (default: $V32AS, beside v32cs, or PATH)\n"
+          "  --cc=PATH          v32cc to run (default: $V32CC, beside v32csharp, or PATH)\n"
+          "  --as=PATH          v32as to run (default: $V32AS, beside v32csharp, or PATH)\n"
           "  --cc-opt=OPT       pass OPT to v32cc (repeatable)\n"
           "  -O1 -O2 -O3 -Os    with .asm or .vbin output: optimize the assembly with v32opt (-O is\n"
           "                     -O2; -O0, the default, does not run it)\n"
-          "  --opt=PATH         v32opt to run (default: $V32OPT, beside v32cs, or PATH)\n"
+          "  --opt=PATH         v32opt to run (default: $V32OPT, beside v32csharp, or PATH)\n"
           "  --rom-xml=FILE     with .asm or .vbin output: have v32cc write packrom's ROM\n"
           "                     definition (#title, #version, #texture and #sound files)\n"
           "                     to FILE, and write Make.sh and Make.bat beside the program\n"
@@ -284,8 +286,8 @@ static void usage(FILE *f)
           "Source:\n"
           "  #tilemap NAME \"level.tmx\" [\"Layer\"]\n"
           "                     a layer of a Tiled map in ROM, read as NAME[y, x]\n"
-          "  -DNAME             define NAME for #if (V32CS and VIRCON32 always are, and\n"
-          "                     V32CS_EXCEPTIONS, V32CS_GC, V32CS_ARENA, V32CS_MALLOC by mode)\n"
+          "  -DNAME             define NAME for #if (V32CSHARP and VIRCON32 always are, and\n"
+          "                     V32CSHARP_EXCEPTIONS, V32CSHARP_GC, V32CSHARP_ARENA, V32CSHARP_MALLOC by mode)\n"
           "\n"
           "Diagnostics:\n"
           "  -Werror            treat warnings as errors\n"
@@ -424,7 +426,7 @@ int main(int argc, char **argv)
             usage(stdout);
             return 0;
         } else if (!strcmp(a, "--version")) {
-            printf("v32cs %s\n", V32CS_VERSION);
+            printf("v32csharp %s\n", V32CSHARP_VERSION);
             return 0;
         } else if (!strcmp(a, "--print-runtime-dir")) {
             puts(find_runtime());
@@ -494,7 +496,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "-Wno-alloc"))
             g_warn_alloc = 0;
         else if (a[0] == '-' && a[1]) {
-            fprintf(stderr, "v32cs: unknown option %s\n", a);
+            fprintf(stderr, "v32csharp: unknown option %s\n", a);
             usage(stderr);
             return 2;
         } else
@@ -545,10 +547,15 @@ int main(int argc, char **argv)
         g_opts.src_name = slash ? slash + 1 : in;
     }
 
+    /* the V32CS ones too, so that programs written for v32cs (before the rename) still build */
+    vec_push(&g_defines, "V32CSHARP");
     vec_push(&g_defines, "V32CS");
     vec_push(&g_defines, "VIRCON32");
-    if (g_opts.exceptions)
+    if (g_opts.exceptions) {
+        vec_push(&g_defines, "V32CSHARP_EXCEPTIONS");
         vec_push(&g_defines, "V32CS_EXCEPTIONS");
+    }
+    vec_push(&g_defines, g_opts.alloc == ALLOC_GC ? "V32CSHARP_GC" : g_opts.alloc == ALLOC_ARENA ? "V32CSHARP_ARENA" : "V32CSHARP_MALLOC");
     vec_push(&g_defines, g_opts.alloc == ALLOC_GC ? "V32CS_GC" : g_opts.alloc == ALLOC_ARENA ? "V32CS_ARENA" : "V32CS_MALLOC");
 
     rt = find_runtime();
@@ -556,7 +563,7 @@ int main(int argc, char **argv)
     for (i = 0; i < (int)(sizeof lib_files / sizeof lib_files[0]); i++) {
         char *p = xprintf("%s/%s", rt, lib_files[i]);
         if (!is_file(p))
-            fatal("cannot find the library (%s); set V32CS_LIB", p);
+            fatal("cannot find the library (%s); set V32CSHARP_LIB", p);
         load(prog, p, 1);
     }
     g_nlib = g_nfiles;
@@ -601,7 +608,7 @@ int main(int argc, char **argv)
         char *args[64];
         int n = 0, rc, k;
         if (!is_dir(rt))
-            fatal("cannot find the run-time library (csrt.h); set V32CS_LIB");
+            fatal("cannot find the run-time library (csrt.h); set V32CSHARP_LIB");
         args[n++] = find_tool(cc, "V32CC", "v32cc");
         args[n++] = "--hosted";
         if (prog->uses_long)

@@ -1,5 +1,5 @@
 // card.cs -- the memory card (run twice on the same card)
-#saveid "v32cs card test"
+#saveid "v32csharp card test"
 using System;
 using Vircon32;
 

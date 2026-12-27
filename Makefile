@@ -1,35 +1,35 @@
-# v32cs -- a C# to C translator for v32cc (Vircon32)
+# v32csharp -- a C# to C translator for v32cc (Vircon32)
 #
-#   make              build bin/v32cs
+#   make              build bin/v32csharp (the project was named v32cs until 20261227)
 #   make check        run the tests (tests/run.sh: needs v32cc, v32as and v32sim, from V32CC, V32AS
 #                     and V32SIM or PATH, and python3); `make test` is the same
 #   make i18ncheck    check that the Spanish and French pages keep pace with the English ones
 #   make mancheck     lint the man page
 #   make install      install the translator, its run time, the man page and the documents
-#                     (default: ~/bin, ~/share/v32cs/lib, ~/man and ~/share/doc/v32cs; with
+#                     (default: ~/bin, ~/share/v32csharp/lib, ~/man and ~/share/doc/v32csharp; with
 #                     PREFIX=... the v32tools layout below; DESTDIR, BINDIR, LIBDIR, MANDIR and DOCDIR
 #                     are honoured)
 #   make uninstall    remove what install put there
 #   make sysinstall   make install PREFIX=/usr/local (or the PREFIX you give; may need sudo):
-#                         $(PREFIX)/bin/v32cs
-#                         $(PREFIX)/Vircon32/v32tools/include/v32cs/   csrt.h, csrt.c, System.cs, Collections.cs, Vircon32.cs (the run time)
-#                         $(PREFIX)/Vircon32/v32tools/docs/v32cs/      README.md, CHANGELOG.md, LICENSE, docs/USAGE.md, docs/SUBSET.md
-#                         $(PREFIX)/share/man/man1/v32cs.1
+#                         $(PREFIX)/bin/v32csharp
+#                         $(PREFIX)/Vircon32/v32tools/include/v32csharp/   csrt.h, csrt.c, System.cs, Collections.cs, Vircon32.cs (the run time)
+#                         $(PREFIX)/Vircon32/v32tools/docs/v32csharp/      README.md, CHANGELOG.md, LICENSE, docs/USAGE.md, docs/SUBSET.md
+#                         $(PREFIX)/share/man/man1/v32csharp.1
 #                     the same layout `cmake --install` uses (see CMakeLists.txt)
 #   make sysuninstall the reverse
-#   make version      stamp the version of inc/v32cs.h where it is repeated (the man page's .TH
+#   make version      stamp the version of inc/v32csharp.h where it is repeated (the man page's .TH
 #                     line, the README's Version line); VERSION=YYYYMMDD-status (or V=) writes that
 #                     one first [MANDATE="Month d, yyyy"]
-#   make dist         pack what is built (run make first) into v32cs-<version>-<os>-<arch>.zip, laid
+#   make dist         pack what is built (run make first) into v32csharp-<version>-<os>-<arch>.zip, laid
 #                     out for unpacking into <Program Files>/Vircon32/v32tools (DISTZIP=name, DIST_OS=,
 #                     DIST_ARCH=; needs zip)
-#   make archive      zip the sources to ../v32cs-project-YYYYMMDD.zip
+#   make archive      zip the sources to ../v32csharp-project-YYYYMMDD.zip
 #
-# The version: the V32CS_VERSION line of inc/v32cs.h is the single source. No `sed -i`
+# The version: the V32CSHARP_VERSION line of inc/v32csharp.h is the single source. No `sed -i`
 # (BSD sed differs).
 
-PROJ    = v32cs
-VERSION := $(shell sed -n 's/^\#define[[:space:]]*V32CS_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/$(PROJ).h | head -n 1)
+PROJ    = v32csharp
+VERSION := $(shell sed -n 's/^\#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*"\(.*\)".*/\1/p' inc/$(PROJ).h | head -n 1)
 ifeq ($(origin V),command line)
   VERSION := $(V)
 endif
@@ -48,7 +48,7 @@ BIN    ?= bin/$(PROJ)$(EXE)
 # ---- where install puts things ------------------------------------------------------------------
 # Without PREFIX: your own folders (a ~/bin in PATH, man-db's ~/man). With PREFIX (sysinstall:
 # /usr/local) the Vircon32 tools layout the other v32 tools use, with the run time under
-# v32tools/include. v32cs finds its run time relative to itself in either layout (see
+# v32tools/include. v32csharp finds its run time relative to itself in either layout (see
 # find_runtime in src/main.c); LIBDIR is also built into the binary as the last place to look.
 ifdef PREFIX
   VROOT  ?= $(PREFIX)/Vircon32/v32tools
@@ -78,7 +78,7 @@ $(BUILD)/%.o: src/%.c inc/$(PROJ).h inc/emit_int.h inc/tmx.h
 	$(CC) $(CFLAGS) -Iinc -c $< -o $@
 
 # the run-time folder is built into main.o: rebuild it when LIBDIR changes
-$(BUILD)/main.o: override CFLAGS += -DV32CS_LIBDIR='"$(LIBDIR)"'
+$(BUILD)/main.o: override CFLAGS += -DV32CSHARP_LIBDIR='"$(LIBDIR)"'
 $(BUILD)/main.o: $(BUILD)/libdir.stamp
 $(BUILD)/libdir.stamp: FORCE
 	@mkdir -p $(BUILD)
@@ -106,18 +106,18 @@ i18ncheck:
 
 version:
 	@v='$(VERSION)'; \
-	if [ -z "$$v" ]; then echo "make version: no V32CS_VERSION in inc/$(PROJ).h" >&2; exit 1; fi; \
+	if [ -z "$$v" ]; then echo "make version: no V32CSHARP_VERSION in inc/$(PROJ).h" >&2; exit 1; fi; \
 	case "$$v" in *[!A-Za-z0-9._+-]*) echo "make version: '$$v' is not a valid version (letters, digits and . _ + - only)" >&2; exit 1 ;; esac
-	@sed 's/^\(#define[[:space:]]*V32CS_VERSION[[:space:]]*\)"[^"]*"/\1"$(VERSION)"/' inc/$(PROJ).h > inc/$(PROJ).h.tmp && \
+	@sed 's/^\(#define[[:space:]]*V32CSHARP_VERSION[[:space:]]*\)"[^"]*"/\1"$(VERSION)"/' inc/$(PROJ).h > inc/$(PROJ).h.tmp && \
 	    if cmp -s inc/$(PROJ).h inc/$(PROJ).h.tmp; then rm -f inc/$(PROJ).h.tmp; else mv inc/$(PROJ).h.tmp inc/$(PROJ).h; echo "stamped inc/$(PROJ).h"; fi
 	@for f in $(MANPAGE); do \
-	    sed 's/^\(\.TH [^ ]* [^ ]*\) "[^"]*" "v32cs [^"]*"/\1 "$(MANDATE)" "v32cs $(VERSION)"/' "$$f" > "$$f.tmp" || exit 1; \
+	    sed 's/^\(\.TH [^ ]* [^ ]*\) "[^"]*" "v32cs[a-z]* [^"]*"/\1 "$(MANDATE)" "$(PROJ) $(VERSION)"/' "$$f" > "$$f.tmp" || exit 1; \
 	    if cmp -s "$$f" "$$f.tmp"; then rm -f "$$f.tmp"; else mv "$$f.tmp" "$$f"; echo "stamped $$f"; fi; \
 	done
 	@sed 's/^Version: `[^`]*`/Version: `$(VERSION)`/' README.md > README.md.tmp && \
 	    if cmp -s README.md README.md.tmp; then rm -f README.md.tmp; else mv README.md.tmp README.md; echo "stamped README.md"; fi
-	@echo "v32cs $(VERSION)"
-	@grep -H '^#define[[:space:]]*V32CS_VERSION' inc/$(PROJ).h
+	@echo "v32csharp $(VERSION)"
+	@grep -H '^#define[[:space:]]*V32CSHARP_VERSION' inc/$(PROJ).h
 	@grep -H '^\.TH' $(MANPAGE)
 	@grep -H '^Version:' README.md
 
@@ -148,7 +148,7 @@ sysinstall: all
 sysuninstall:
 	$(MAKE) uninstall PREFIX=$(SYSPREFIX)
 
-# also the archives of earlier versions: ../v32cs-project- with a date of eight digits, and no others
+# also the archives of earlier versions: ../v32csharp-project- with a date of eight digits, and no others
 clean:
 	rm -rf $(BUILD) build-* bin bin-* dist tests/out
 	rm -f tests/tone/v32synth_*.wav samples/*.c samples/*.asm samples/*.vbin samples/*.xml samples/Make.sh samples/Make.bat
@@ -156,11 +156,11 @@ clean:
 
 # make dist [DIST_OS=linux DIST_ARCH=x86_64]: a release zip, laid out for unpacking into
 # <Program Files>/Vircon32/v32tools (or /usr/local/Vircon32/v32tools), like the other v32 tools:
-#     v32cs[.exe]              the translator (stripped by the release workflow)
-#     include/v32cs/           csrt.h, csrt.c and the library's .cs files: the run time (v32cs finds it here)
+#     v32csharp[.exe]          the translator (stripped by the release workflow)
+#     include/v32csharp/           csrt.h, csrt.c and the library's .cs files: the run time (v32csharp finds it here)
 #     LICENSE
-#     docs/v32cs/              README.md, CHANGELOG.md, docs/USAGE.md, docs/SUBSET.md
-#     docs/v32cs/man/man1/     v32cs.1
+#     docs/v32csharp/              README.md, CHANGELOG.md, docs/USAGE.md, docs/SUBSET.md
+#     docs/v32csharp/man/man1/     v32csharp.1
 # DISTKEEP=1 leaves the staging folder dist/ in place. It packs what is built and builds nothing.
 DIST_OS   ?= $(shell uname -s | tr 'A-Z' 'a-z' | sed -e 's/^darwin$$/macos/' -e 's/^mingw.*/windows/' -e 's/^msys.*/windows/' -e 's/^ucrt.*/windows/' -e 's/^clang.*/windows/')
 DIST_ARCH ?= $(shell uname -m | sed 's/^aarch64$$/arm64/;s/^amd64$$/x86_64/')
@@ -182,7 +182,7 @@ dist:
 	@if [ -z "$(DISTKEEP)" ]; then rm -rf dist; fi
 	@echo "built $(DISTZIP)"
 
-# archive: a zip of the project beside it, named by the version's date (../v32cs-project-YYYYMMDD.zip)
+# archive: a zip of the project beside it, named by the version's date (../v32csharp-project-YYYYMMDD.zip)
 archive: clean
 	@rm -f $(ARCHIVE)
 	@zip -qr $(ARCHIVE) . -x '.git' '.git/*' 'build/*' 'build-*/*' 'bin/*' 'dist/*' 'tests/out/*' '*.zip' '*.patch' '*.vbin' '*.v32' '*.memc' \

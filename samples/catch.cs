@@ -1,9 +1,9 @@
 // catch.cs -- a small game: move the basket with left and right, catch the falling coins.
 // Classes, a List, the gamepad, sprites, sounds and a best score kept on the memory card.
-//   v32cs catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml   (writes Make.sh and Make.bat too)
-#title "v32cs catch"
+//   v32csharp catch.cs -o obj/catch.vbin --rom-xml=obj/catch.xml   (writes Make.sh and Make.bat too)
+#title "v32csharp catch"
 #version "1.0"
-#saveid "v32cs catch"
+#saveid "v32csharp catch"
 #texture Sheet "gfx/sheet.png"
 #sound CoinSound "sfx/coin.wav"
 #sound Thud "sfx/jump.wav"

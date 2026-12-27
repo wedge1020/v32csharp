@@ -1,4 +1,4 @@
-// tutorial.cs -- what the v32ref series for v32cs ran into: constant and type patterns on an object, case int n:,
+// tutorial.cs -- what the v32ref series for v32csharp ran into: constant and type patterns on an object, case int n:,
 // static fields that need another class's, out variables in an interpolated string, byte arguments, infinities, text that goes straight to the screen
 #title "tutorial test"
 using System;
