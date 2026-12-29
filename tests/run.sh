@@ -27,7 +27,7 @@ mkdir -p "$out" "$here/expected"
 pass=0; fail=0
 
 # the tests of error messages, which never become C
-errtests="compile_errors syntax_errors tilemap_errors tilemap_use_errors"
+errtests="compile_errors syntax_errors tilemap_errors tilemap_syntax tilemap_use_errors"
 
 missing=
 for tool in "$V32CC" "$V32AS" "$V32SIM" python3; do

@@ -14,7 +14,7 @@ build with `--alloc=gc` (or use an arena, `--alloc=arena`), and exceptions are o
 build with `--exceptions`. The default is objects that live until `v32.Delete`, and a `throw`
 that stops the program with its message.
 
-Version: `20261227-dev` (see "Status" below).
+Version: `20261229-dev` (see "Status" below).
 
 ```sh
 make                                     # bin/v32csharp
@@ -56,7 +56,7 @@ static class Program
 beside `v32csharp`, or `PATH`). With `-g`, `#line` markers carry the C# lines into v32cc's debug
 information, so v32sim and v32prof report `game.cs:LINE`. Cartridge lines (`#title`,
 `#version`, `#saveid`, `#texture`, `#sound`, `#tone`) work as in v32cc and V32BASIC, and
-`#tilemap Name "level.tmx"` gives a Tiled map as `Name[y, x]`, in ROM.
+`#tilemap Name "level.tmx"` gives a Tiled map as `Name[y, x]`, in ROM (`#tilemap Name "ground.vmap" 40`: a converted one, 40 tiles wide).
 
 ## The documents
 

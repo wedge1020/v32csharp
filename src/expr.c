@@ -1632,7 +1632,7 @@ static int map_const(const char *name, int *value)
         size_t n = strlen(h->name);
         if (h->kind != 'm' || len <= n || strncmp(name, h->name, n))
             continue;
-        for (k = 0; k < 4; k++)
+        for (k = 0; k < (h->vmap ? 2 : 4); k++)
             if (!strcmp(name + n, suffix[k])) {
                 *value = k == 0 ? h->width : k == 1 ? h->height : k == 2 ? h->tile_width : h->tile_height;
                 return 1;

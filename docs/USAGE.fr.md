@@ -212,6 +212,23 @@ fichier ou une couche absents, une carte abîmée ou infinie et une deuxième di
 sont des erreurs ; les tuiles retournées ou pivotées perdent leurs marques, avec un avertissement
 (que v32cc répète).
 
+On peut aussi nommer un `.vmap` que `tiled2vircon` (ou `MEDIAtoVIRCON map.tmx`) a tiré d'une couche,
+avec la taille de la carte en tuiles, que le fichier ne dit pas :
+
+```csharp
+#tilemap Ground "maps/ground.vmap" 40        // 40 tiles wide, the height worked out
+#tilemap Walls "maps/walls.vmap" 40 30       // 40 x 30, checked
+```
+
+La largeur et la hauteur sont de simples nombres entiers. Donnez les deux : une largeur fausse qui
+divise le nombre de tuiles passe inaperçue et donne une carte de travers. La carte se lit comme celle
+d'un `.tmx`, avec `Nom_WIDTH` et `Nom_HEIGHT`, mais il n'y a pas de `Nom_TILE_WIDTH` ni de
+`Nom_TILE_HEIGHT` : le fichier ne le dit pas. Les nombres sont ceux de la couche, sauf que
+`tiled2vircon` écrit 0 pour une tuile retournée horizontalement ; un nombre inférieur à 0 reste tel
+quel. Les versions publiées du `tiled2vircon` officiel (jusqu'à v26.11.05) écrivent un fichier abîmé
+quand le Tile Layer Format de la carte est Base64 : utilisez CSV, ou `MEDIAtoVIRCON`. Un `.vmap`
+demande v32cc 20261229-dev ou plus récent. Si vous avez le `.tmx`, le nommer est plus simple.
+
 ## Appeler du C
 
 Une méthode `static extern` dotée de `[Native("name")]` appelle la fonction C de ce nom :

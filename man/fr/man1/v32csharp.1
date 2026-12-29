@@ -1,5 +1,5 @@
 '\" -*- coding: UTF-8 -*-
-.TH V32CSHARP 1 "27 décembre 2026" "v32csharp 20261227-dev" "Manuel de v32csharp"
+.TH V32CSHARP 1 "29 décembre 2026" "v32csharp 20261229-dev" "Manuel de v32csharp"
 .SH NOM
 v32csharp \- un sous-ensemble de C# pour la console Vircon32, traduit en C pour v32cc
 .SH SYNOPSIS
@@ -201,6 +201,10 @@ est la tuile de la colonne x, ligne y (le numéro de la tuile moins le premier d
 n'y en a pas), vérifiée comme un indice de tableau, et
 .IR Nom_WIDTH ", " Nom_HEIGHT ", " Nom_TILE_WIDTH " et " Nom_TILE_HEIGHT
 sont des constantes.
+.I #tilemap Nom \(dqsol.vmap\(dq largeur [hauteur]
+prend à la place un fichier que tiled2vircon a tiré d'une couche, avec sa taille en tuiles ; il n'y
+a ni
+.IR Nom_TILE_WIDTH " ni " Nom_TILE_HEIGHT .
 .SH ENVIRONNEMENT
 .TP
 .BR V32CC ", " V32AS

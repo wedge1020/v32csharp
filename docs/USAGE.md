@@ -203,6 +203,23 @@ CSV, Base64 (plain, zlib or gzip) and XML layer data are read. A missing file or
 or infinite map and a second hint with the same name are errors; flipped or turned tiles lose
 their marks, with a warning (which v32cc repeats).
 
+A `.vmap` that `tiled2vircon` (or `MEDIAtoVIRCON map.tmx`) made of a layer can be named too, with
+the size of the map in tiles, which the file does not say:
+
+```csharp
+#tilemap Ground "maps/ground.vmap" 40        // 40 tiles wide, the height worked out
+#tilemap Walls "maps/walls.vmap" 40 30       // 40 x 30, checked
+```
+
+Width and height are plain whole numbers. Give both: a wrong width that happens to divide the number
+of tiles goes unnoticed and gives a skewed map. The map is read like one from a `.tmx`, with
+`Name_WIDTH` and `Name_HEIGHT`, but there is no `Name_TILE_WIDTH` or `Name_TILE_HEIGHT`: the file
+does not say. The numbers are those of the layer, except that `tiled2vircon` writes 0 for a tile
+flipped horizontally; a number below 0 stays as it is. Released versions of the stock `tiled2vircon`
+(up to v26.11.05) write a broken file when the map's Tile Layer Format is Base64: use CSV, or
+`MEDIAtoVIRCON`. A `.vmap` needs v32cc 20261229-dev or later. If you have the `.tmx`, naming it is
+simpler.
+
 ## Calling C
 
 A `static extern` method with `[Native("name")]` calls the C function of that name:

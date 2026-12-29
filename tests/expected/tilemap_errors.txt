@@ -2,4 +2,9 @@ tilemap_errors.cs:2: warning: #tilemap "maps/level.tmx": flip marks dropped; 1 t
 tilemap_errors.cs:3: error: #tilemap: cannot open "maps/nosuch.tmx"
 tilemap_errors.cs:4: error: #tilemap: "maps/level.tmx" has no layer "sky"; it has "ground", "walls"
 tilemap_errors.cs:5: error: #tilemap: there is already a hint called Map
+tilemap_errors.cs:6: error: #tilemap: a .vmap does not say how wide the map is: write its width in tiles after the file ("maps/ground.vmap" has 15 tiles)
+tilemap_errors.cs:7: error: #tilemap: "maps/ground.vmap" has 15 tiles, not rows of 4 (tiled2vircon needs a map whose Tile Layer Format is CSV in Tiled's map properties)
+tilemap_errors.cs:8: error: #tilemap: "maps/ground.vmap" has 15 tiles, not 5 x 4 (tiled2vircon needs a map whose Tile Layer Format is CSV in Tiled's map properties)
+tilemap_errors.cs:9: error: #tilemap: "maps/bad.vmap" is not a .vmap: it has 6 bytes, and a .vmap has 4 for each tile
+tilemap_errors.cs:10: error: #tilemap: cannot open "maps/nosuch.VMAP"
 exit 1

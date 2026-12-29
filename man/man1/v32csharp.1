@@ -1,4 +1,4 @@
-.TH V32CSHARP 1 "December 27, 2026" "v32csharp 20261227-dev" "v32csharp Manual"
+.TH V32CSHARP 1 "December 29, 2026" "v32csharp 20261229-dev" "v32csharp Manual"
 .SH NAME
 v32csharp \- a C# subset for the Vircon32 console, translated to C for v32cc
 .SH SYNOPSIS
@@ -198,6 +198,9 @@ is the tile at column x, row y (the tile's id minus the map's first; 0 for none)
 array index, and
 .IR Name_WIDTH ", " Name_HEIGHT ", " Name_TILE_WIDTH " and " Name_TILE_HEIGHT
 are constants.
+.I #tilemap Name \(dqground.vmap\(dq width [height]
+takes a file tiled2vircon made of a layer instead, with its size in tiles; there are no
+.IR Name_TILE_WIDTH " and " Name_TILE_HEIGHT .
 .SH ENVIRONMENT
 .TP
 .BR V32CC ", " V32AS

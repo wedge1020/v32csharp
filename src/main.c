@@ -285,7 +285,9 @@ static void usage(FILE *f)
           "\n"
           "Source:\n"
           "  #tilemap NAME \"level.tmx\" [\"Layer\"]\n"
-          "                     a layer of a Tiled map in ROM, read as NAME[y, x]\n"
+          "  #tilemap NAME \"ground.vmap\" WIDTH [HEIGHT]\n"
+          "                     a layer of a Tiled map, or a file tiled2vircon made of one, in\n"
+          "                     ROM, read as NAME[y, x]\n"
           "  -DNAME             define NAME for #if (V32CSHARP and VIRCON32 always are, and\n"
           "                     V32CSHARP_EXCEPTIONS, V32CSHARP_GC, V32CSHARP_ARENA, V32CSHARP_MALLOC by mode)\n"
           "\n"
@@ -345,7 +347,9 @@ static void read_maps(void)
             path = h->file;
         else
             path = xprintf("%.*s%s", (int)(slash - src) + 1, src, h->file);
-        if (tmx_read(path, h->layer, &map, error, sizeof error)) {
+        h->vmap = vmap_named(h->file);
+        if (h->vmap ? vmap_read(path, h->width, h->height, &map, error, sizeof error)
+                    : tmx_read(path, h->layer, &map, error, sizeof error)) {
             error_at(h->line, "#tilemap: %s", error);
             continue;
         }

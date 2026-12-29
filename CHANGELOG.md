@@ -3,6 +3,14 @@
 Newest first. The version string is `V32CS_VERSION` in `inc/v32csharp.h` (`v32csharp --version`). Until 2026-12-27 the project and
 the program were called v32cs; the entries below that date keep the old name.
 
+## 2026-12-29 (version `20261229-dev`)
+
+- `#tilemap NAME "ground.vmap" WIDTH [HEIGHT]` takes a `.vmap`, the file `tiled2vircon` (and `MEDIAtoVIRCON map.tmx`) makes of a
+  layer. The file has no size, so the width in tiles is needed; the height is worked out, or checked. There are no
+  `NAME_TILE_WIDTH` and `NAME_TILE_HEIGHT` for such a map. The C it makes needs v32cc `20261229-dev` or later, and the CI
+  (`tests/toolchain_refs.sh`) asks for it.
+- New test: `tests/tilemap_syntax.cs`. `make check` 43 passed.
+
 ## 2026-12-27 (version `20261227-dev`)
 
 - **v32cs is now v32csharp**: the program, the project, its repository (github.com/wedge1020/v32csharp), the man page

@@ -2481,6 +2481,8 @@ static void hints_out(FILE *out)
             fprintf(out, "#tilemap CSH_%s %s", h->name, cstr_lit(h->path));
             if (h->layer)
                 fprintf(out, " %s", cstr_lit(h->layer));
+            if (h->vmap)
+                fprintf(out, " %d %d", h->width, h->height);
             fputc('\n', out);
             continue;
         }

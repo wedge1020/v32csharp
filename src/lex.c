@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "v32csharp.h"
+#include "tmx.h"
 
 const char *kw_names[] = {
 #define KWSTR(n) #n,
@@ -238,7 +239,13 @@ static void hint(Lexer *L, const char *kind, const char *rest)
         p = q + 1;
         while (*p == ' ' || *p == '\t' || *p == '\r')
             p++;
-        if (*p == '"' && (q = strchr(p + 1, '"'))) {
+        if (vmap_named(file)) {     /* or, for a .vmap, its size in tiles */
+            const char *end = vmap_size(p, &h->width, &h->height);
+            if (!end || (*end && !(end[0] == '/' && end[1] == '/')))
+                error_at(L->line, "#tilemap: after a .vmap goes the size of the map in tiles, as one or two whole numbers "
+                                  "above 0: #tilemap NAME \"ground.vmap\" WIDTH [HEIGHT]");
+            p = "";
+        } else if (*p == '"' && (q = strchr(p + 1, '"'))) {
             h->layer = xstrndup(p + 1, (int)(q - p - 1));
             p = q + 1;
             while (*p == ' ' || *p == '\t' || *p == '\r')

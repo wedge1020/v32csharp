@@ -211,6 +211,23 @@ vale). Se leen datos de capa en CSV, Base64 (sin comprimir, zlib o gzip) y XML. 
 capa que falten, un mapa dañado o infinito y una segunda directiva con el mismo nombre son errores;
 los tiles volteados o girados pierden sus marcas, con un aviso (que v32cc repite).
 
+También se puede nombrar un `.vmap` que `tiled2vircon` (o `MEDIAtoVIRCON map.tmx`) haya hecho de
+una capa, con el tamaño del mapa en tiles, que el archivo no dice:
+
+```csharp
+#tilemap Ground "maps/ground.vmap" 40        // 40 tiles wide, the height worked out
+#tilemap Walls "maps/walls.vmap" 40 30       // 40 x 30, checked
+```
+
+El ancho y el alto son números enteros sin más. Da los dos: un ancho equivocado que divida el número
+de tiles pasa sin aviso y da un mapa torcido. Se lee como un mapa de un `.tmx`, con `Nombre_WIDTH` y
+`Nombre_HEIGHT`, pero no hay `Nombre_TILE_WIDTH` ni `Nombre_TILE_HEIGHT`: el archivo no lo dice. Los
+números son los de la capa, salvo que `tiled2vircon` escribe 0 para un tile volteado en horizontal;
+un número menor que 0 se queda como está. Las versiones publicadas del `tiled2vircon` oficial (hasta
+v26.11.05) escriben un archivo roto cuando el Tile Layer Format del mapa es Base64: usa CSV, o
+`MEDIAtoVIRCON`. Un `.vmap` necesita v32cc 20261229-dev o posterior. Si tienes el `.tmx`, nombrarlo
+es más sencillo.
+
 ## Llamadas a C
 
 Un método `static extern` con `[Native("name")]` llama a la función de C de ese nombre:

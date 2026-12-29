@@ -15,7 +15,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 
-#define V32CSHARP_VERSION "20261227-dev"
+#define V32CSHARP_VERSION "20261229-dev"
 
 /* ---- util.c --------------------------------------------------------------------------- */
 typedef struct {
@@ -126,13 +126,14 @@ typedef struct {
 } TokList;
 
 /* cartridge hints: #title "...", #version "...", #texture NAME "file", #sound NAME "file",
- * #tone NAME "file", #tilemap NAME "file.tmx" ["Layer"] */
+ * #tone NAME "file", #tilemap NAME "file.tmx" ["Layer"] or "file.vmap" WIDTH [HEIGHT] */
 typedef struct {
     int kind;                   /* 't' texture, 's' sound, 'n' tone, 'm' tile map */
     char *name, *file;          /* file: as written, relative to the source's folder */
     char *path;                 /* resolved */
     int line;
     char *layer;                /* 'm': the layer asked for, or NULL: the first */
+    int vmap;                   /* 'm': a .vmap; its size is in the hint, and tiles have none in pixels */
     int width, height, tile_width, tile_height;     /* 'm': read from the file */
 } Hint;
 extern char *g_title, *g_romversion, *g_saveid;

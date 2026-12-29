@@ -1,0 +1,5 @@
+tilemap_syntax.cs:2: error: #tilemap: after a .vmap goes the size of the map in tiles, as one or two whole numbers above 0: #tilemap NAME "ground.vmap" WIDTH [HEIGHT]
+tilemap_syntax.cs:3: error: #tilemap: after a .vmap goes the size of the map in tiles, as one or two whole numbers above 0: #tilemap NAME "ground.vmap" WIDTH [HEIGHT]
+tilemap_syntax.cs:4: error: #tilemap: after a .vmap goes the size of the map in tiles, as one or two whole numbers above 0: #tilemap NAME "ground.vmap" WIDTH [HEIGHT]
+tilemap_syntax.cs:5: error: #tilemap: after a .vmap goes the size of the map in tiles, as one or two whole numbers above 0: #tilemap NAME "ground.vmap" WIDTH [HEIGHT]
+exit 1

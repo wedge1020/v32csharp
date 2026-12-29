@@ -14,7 +14,7 @@ ramasse-miettes à moins de compiler avec `--alloc=gc` (ou d'utiliser une arène
 les exceptions sont désactivées à moins de compiler avec `--exceptions`. Par défaut, les objets vivent
 jusqu'à `v32.Delete`, et un `throw` arrête le programme avec son message.
 
-Version : `20261227-dev` (voir « État » plus bas).
+Version : `20261229-dev` (voir « État » plus bas).
 
 ```sh
 make                                     # bin/v32csharp
@@ -57,7 +57,7 @@ static class Program
 lignes C# dans les informations de débogage de v32cc, si bien que v32sim et v32prof indiquent
 `game.cs:LINE`. Les lignes de cartouche (`#title`, `#version`, `#saveid`, `#texture`, `#sound`,
 `#tone`) fonctionnent comme dans v32cc et V32BASIC, et
-`#tilemap Name "level.tmx"` donne une carte Tiled sous la forme `Name[y, x]`, en ROM.
+`#tilemap Name "level.tmx"` donne une carte Tiled sous la forme `Name[y, x]`, en ROM (`#tilemap Name "ground.vmap" 40` : une carte convertie, large de 40 tuiles).
 
 ## Les documents
 

@@ -144,6 +144,7 @@ Líneas al principio de un archivo, como las de v32cc, V32BASIC y las demás her
 #sound Coin "sfx/coin.wav"         // Coin is an int: the sound's number
 #tone Music "music/game.tone"      // Music.theme, Music.jump, ...: the songs, effects and instruments
 #tilemap Level "maps/level.tmx"    // Level[y, x]: a layer of a Tiled map, in ROM
+#tilemap Ground "ground.vmap" 40   // the same from a converted map, 40 tiles wide
 ```
 
 Las texturas y los sonidos se numeran en el orden de estas líneas. `#tone` lee un banco V32SYNTH
