@@ -175,6 +175,9 @@ No se recolecta nada a menos que lo pidas, como en v32c++. `--alloc` elige la es
   contener referencias; las cadenas, los arrays de números y los objetos sin campos de referencia
   se conservan pero nunca se leen, así que los mapas y tablas grandes no le cuestan casi nada.
   Cuenta con 80 a 100 ciclos por cada objeto vivo: 1.000 de ellos tardan menos de medio fotograma.
+  Una recolección automática deja el barrido a las asignaciones que vienen después, así que la
+  cantidad de basura no causa ninguna pausa; `v32.GCCollect()` y `v32.GCIdle` barren de una vez, y
+  tardan más cuanta más basura haya.
   `v32.GCIdle(words)` recolecta solo si se han asignado esas palabras desde la última vez:
   llámalo donde no se pueda ver una pausa, como un fundido o un cambio de nivel.
 

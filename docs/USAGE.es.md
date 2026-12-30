@@ -104,7 +104,8 @@ Elige uno de los tres modos de `--alloc` y escribe el juego para él (SUBSET.es.
   cuestan nada.
 - **arena**: asigna libremente durante un nivel, y luego `v32.ArenaRelease(mark)` al terminarlo.
 - **gc**: asigna libremente, y llama a `v32.GCIdle(20000)` donde nadie vea una pausa (un fundido, un
-  cambio de nivel), para que la recolección automática llegue rara vez. `--gc-threshold` fija cuánto
+  cambio de nivel), para que la recolección automática llegue rara vez. Esta cuesta parte de
+  un fotograma, por lo que sigue vivo, y reparte el resto entre los siguientes. `--gc-threshold` fija cuánto
   se puede asignar antes de que llegue.
 
 `v32.HeapUsed()` da las palabras en uso, para vigilar las fugas.

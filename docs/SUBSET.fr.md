@@ -177,7 +177,9 @@ Rien n'est collecté sauf si vous le demandez, comme dans v32c++. `--alloc` choi
   susceptibles de contenir des références ; les chaînes, les tableaux de nombres et les objets sans
   champ de référence sont conservés mais jamais lus, si bien que les grandes cartes et tables ne lui
   coûtent presque rien. Comptez 80 à 100 cycles par objet vivant : 1 000 d'entre eux prennent moins
-  d'une demi-trame. `v32.GCIdle(words)` ne collecte que si ce nombre de mots a été alloué depuis la
+  d'une demi-trame. Une collecte automatique laisse le balayage aux allocations qui la suivent : la
+  quantité de déchets ne cause donc aucune pause ; `v32.GCCollect()` et `v32.GCIdle` balaient d'un
+  seul coup, d'autant plus longtemps qu'il y a de déchets. `v32.GCIdle(words)` ne collecte que si ce nombre de mots a été alloué depuis la
   dernière fois : appelez-le là où une pause ne peut pas se voir, comme un fondu ou un changement de
   niveau.
 

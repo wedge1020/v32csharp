@@ -865,7 +865,7 @@ public static class v32
     [Native("cs_gc_idle")] public static extern bool GCIdle(int words);
     /// Collections so far.
     [Native("cs_gc_count")] public static extern int GCCount();
-    /// Words in use on the heap.
+    /// Words in use on the heap. (--alloc=gc: finishes the sweep of the last collection first.)
     [Native("cs_heap_used")] public static extern int HeapUsed();
     [Native("cs_peek")] public static extern int Peek(int address);
     [Native("cs_poke")] public static extern void Poke(int address, int value);

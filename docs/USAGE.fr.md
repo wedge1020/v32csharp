@@ -104,7 +104,8 @@ détails) :
   `Console.Write` ne coûtent rien.
 - **arena** : allouez librement pendant un niveau, puis `v32.ArenaRelease(mark)` à sa fin.
 - **gc** : allouez librement, et appelez `v32.GCIdle(20000)` là où personne ne verra de pause (un
-  fondu, un changement de niveau), pour que la collecte automatique survienne rarement.
+  fondu, un changement de niveau), pour que la collecte automatique survienne rarement. Celle-ci
+  coûte une partie d'une trame, pour ce qui vit encore, et répartit le reste sur les suivantes.
   `--gc-threshold` fixe combien peut être alloué avant qu'elle ne survienne.
 
 `v32.HeapUsed()` donne le nombre de mots utilisés, pour surveiller les fuites.

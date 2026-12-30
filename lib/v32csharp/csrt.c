@@ -232,6 +232,12 @@ static int cs_gc_since, cs_gc_used;
 static int cs_gc_runs;
 static int *cs_gc_mstack;
 static int cs_gc_overflow;
+/* The sweep goes on where it stopped: the blocks from cs_gc_sweep_at to cs_gc_sweep_end are still to be looked at.
+ * A collection that comes by itself only marks (what lives decides what that costs) and leaves the sweep to the
+ * allocations after it, CS_GC_SWEEP blocks each: all at once it is a pause of many frames, because there is a
+ * --gc-threshold of garbage to go through. */
+#define CS_GC_SWEEP 4
+static int cs_gc_sweep_at, cs_gc_sweep_end;
 
 /* the program's own roots: {address, words} pairs, ended by {0, 0} (written by v32csharp) */
 extern void *const cs_gc_roots[];
@@ -341,9 +347,54 @@ static int cs_gc_sp(void)
     return sp;
 }
 
+/* frees the unmarked among the next `blocks` blocks, joining neighbours */
+static void cs_gc_sweep(int blocks)
+{
+    int off = cs_gc_sweep_at;
+    if (off >= cs_gc_sweep_end)
+        return;
+    for (; blocks > 0 && off < cs_gc_sweep_end; blocks--) {
+        int *h = cs_gc_heap + off;
+        int size = h[0] & CS_GC_SIZE;
+        if (h[0] & CS_GC_MARK)
+            h[0] &= ~CS_GC_MARK;
+        else {
+            if (!(h[0] & CS_GC_FREE)) {
+                cs_gc_used -= size;
+                CS_GC_CLRBIT(off + 2);
+            }
+            /* the block before it, if free, heads the list (what is left of it, when part was handed out since): join them */
+            if (cs_gc_free_list >= 0 && cs_gc_free_list + (cs_gc_heap[cs_gc_free_list] & CS_GC_SIZE) == off)
+                cs_gc_heap[cs_gc_free_list] = (off + size - cs_gc_free_list) | CS_GC_FREE;
+            else {
+                h[0] = size | CS_GC_FREE;
+                h[1] = cs_gc_free_list;
+                cs_gc_free_list = off;
+            }
+        }
+        off += size;
+    }
+    cs_gc_sweep_at = off;
+    if (off < cs_gc_sweep_end)
+        return;
+    /* done: a free block at the end goes back to the untouched space */
+    cs_gc_sweep_at = cs_gc_sweep_end = 0;
+    if (cs_gc_free_list >= 0) {
+        int *h = cs_gc_heap + cs_gc_free_list;
+        if (cs_gc_free_list + (h[0] & CS_GC_SIZE) == cs_gc_top) {
+            cs_gc_top = cs_gc_free_list;
+            cs_gc_free_list = h[1];
+        }
+    }
+}
+
+#define cs_gc_sweep_rest() cs_gc_sweep(0x7FFFFFFF)
+
+/* marks what lives; the sweep is then still to be done */
 static void cs_gc_run(void)
 {
-    int i, off, sp, prev_free = -1;
+    int i, off, sp;
+    cs_gc_sweep_rest();         /* the marks of the last collection, if any are left */
     cs_gc_overflow = 0;
     /* roots */
     for (i = 0; cs_gc_roots[i]; i += 2) {
@@ -367,38 +418,10 @@ static void cs_gc_run(void)
             off += size;
         }
     }
-    /* sweep: free the unmarked, joining neighbours, and rebuild the free list */
+    /* the free list is made anew by the sweep */
     cs_gc_free_list = -1;
-    cs_gc_used = 0;
-    for (off = 0; off < cs_gc_top;) {
-        int *h = cs_gc_heap + off;
-        int size = h[0] & CS_GC_SIZE;
-        if (h[0] & CS_GC_MARK) {
-            h[0] &= ~CS_GC_MARK;
-            cs_gc_used += size;
-            prev_free = -1;
-        } else {
-            CS_GC_CLRBIT(off + 2);
-            if (prev_free >= 0) {
-                int *p = cs_gc_heap + prev_free;
-                p[0] = ((p[0] & CS_GC_SIZE) + size) | CS_GC_FREE;
-            } else {
-                h[0] = size | CS_GC_FREE;
-                h[1] = cs_gc_free_list;
-                cs_gc_free_list = off;
-                prev_free = off;
-            }
-        }
-        off += size;
-    }
-    /* a free block at the end goes back to the untouched space */
-    if (cs_gc_free_list >= 0) {
-        int *h = cs_gc_heap + cs_gc_free_list;
-        if (cs_gc_free_list + (h[0] & CS_GC_SIZE) == cs_gc_top) {
-            cs_gc_top = cs_gc_free_list;
-            cs_gc_free_list = h[1];
-        }
-    }
+    cs_gc_sweep_at = 0;
+    cs_gc_sweep_end = cs_gc_top;
     cs_gc_since = 0;
     cs_gc_runs++;
 }
@@ -444,9 +467,16 @@ static void *cs_gc_alloc(int words, int flags)
     int *h, size;
     if (cs_gc_since > CS_GC_THRESHOLD)
         cs_gc_run();
+    if (cs_gc_sweep_at < cs_gc_sweep_end)
+        cs_gc_sweep(CS_GC_SWEEP);
     h = cs_gc_take(need);
+    if (!h && cs_gc_sweep_at < cs_gc_sweep_end) {
+        cs_gc_sweep_rest();
+        h = cs_gc_take(need);
+    }
     if (!h) {
         cs_gc_run();
+        cs_gc_sweep_rest();
         h = cs_gc_take(need);
         if (!h) {
             cs_oom();
@@ -478,6 +508,10 @@ void cs_delete(cs_object *o)
         return;
     {
         int *h = cs_gc_heap + off - 2;
+        if (off - 2 >= cs_gc_sweep_at && off - 2 < cs_gc_sweep_end) {
+            h[0] &= ~CS_GC_MARK;        /* the sweep has yet to come by, and frees it */
+            return;
+        }
         CS_GC_CLRBIT(off);
         cs_gc_used -= h[0] & CS_GC_SIZE;
         h[0] = (h[0] & CS_GC_SIZE) | CS_GC_FREE;
@@ -492,6 +526,7 @@ void cs_arena_release(int mark) { (void)mark; }
 void cs_gc_collect(void)
 {
     cs_gc_run();
+    cs_gc_sweep_rest();
 }
 
 /* a good moment to collect (a fade, a menu opening): does it only when at least `words`
@@ -501,6 +536,7 @@ int cs_gc_idle(int words)
     if (cs_gc_since < words)
         return 0;
     cs_gc_run();
+    cs_gc_sweep_rest();
     return 1;
 }
 
@@ -508,6 +544,7 @@ int cs_gc_count(void) { return cs_gc_runs; }
 
 int cs_heap_used(void)
 {
+    cs_gc_sweep_rest();         /* until then what is garbage still counts */
     return cs_gc_used;
 }
 

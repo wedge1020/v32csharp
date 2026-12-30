@@ -109,6 +109,8 @@ run tilemap     "$here/tilemap.cs"         60 --exceptions
 # check aside), and the collections test with the collector
 run memory_gc    "$here/memory.cs"  3000 --alloc=gc
 run memory_arena "$here/memory.cs"  3000 --alloc=arena
+# a collection by itself, with much garbage about, holds no frame up
+run gcpause     "$here/gcpause.cs" 3000 --alloc=gc --gc-threshold=100000
 [ "${UPDATE:-0}" = 1 ] || cp "$here/expected/collections.txt" "$here/expected/collections_gc.txt" 2>/dev/null
 run collections_gc "$here/collections.cs" 300 --alloc=gc -Wno-alloc
 

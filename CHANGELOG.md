@@ -3,6 +3,14 @@
 Newest first. The version string is `V32CS_VERSION` in `inc/v32csharp.h` (`v32csharp --version`). Until 2026-12-27 the project and
 the program were called v32cs; the entries below that date keep the old name.
 
+## 2026-12-30 (version `20261230-dev`)
+
+- `--alloc=gc`: a collection that comes by itself no longer stops the program for many frames. It went through all the garbage at once, a
+  quarter of the heap by default: in a game (QASIRA) some 17 frames, during which the picture stood still, half drawn, and the music
+  stalled. Now it only marks what lives, and the allocations after it sweep up the rest, a few blocks each. `v32.GCCollect()` and
+  `v32.GCIdle(words)` still do the whole work before they return, and so does `v32.HeapUsed()` with what is left of a sweep.
+- New test: `tests/gcpause.cs`. `make check` 44 passed.
+
 ## 2026-12-29 (version `20261229-dev`)
 
 - `#tilemap NAME "ground.vmap" WIDTH [HEIGHT]` takes a `.vmap`, the file `tiled2vircon` (and `MEDIAtoVIRCON map.tmx`) makes of a
