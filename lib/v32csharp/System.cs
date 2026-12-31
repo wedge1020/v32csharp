@@ -861,7 +861,9 @@ public static class v32
     /// Collects now (--alloc=gc); nothing in the other modes.
     [Native("cs_gc_collect")] public static extern void GCCollect();
     /// Collects (--alloc=gc) when at least this many words were allocated since the last
-    /// collection; true if it did. For the moments when a pause does not show: a fade, a menu.
+    /// collection, or goes on with a collection that is not finished; true if it had work to do.
+    /// It stops when the frame is nearly over: while (v32.GCIdle(20000)) Time.EndFrame(); does all
+    /// of it. For the moments when a pause does not show: a fade, a menu.
     [Native("cs_gc_idle")] public static extern bool GCIdle(int words);
     /// Collections so far.
     [Native("cs_gc_count")] public static extern int GCCount();

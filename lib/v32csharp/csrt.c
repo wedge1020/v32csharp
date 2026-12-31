@@ -530,13 +530,19 @@ void cs_gc_collect(void)
 }
 
 /* a good moment to collect (a fade, a menu opening): does it only when at least `words`
- * words were allocated since the last time */
+ * words were allocated since the last time. Marks all that lives, and sweeps for as long as the
+ * frame has room; what is left is for the next call, or for the allocations after it */
+#define CS_GC_IDLE_CYCLES 200000        /* of the 250000 that a frame has */
 int cs_gc_idle(int words)
 {
-    if (cs_gc_since < words)
-        return 0;
-    cs_gc_run();
-    cs_gc_sweep_rest();
+    if (cs_gc_sweep_at >= cs_gc_sweep_end) {
+        if (cs_gc_since < words)
+            return 0;
+        cs_gc_run();
+    }
+    do
+        cs_gc_sweep(32);
+    while (cs_gc_sweep_at < cs_gc_sweep_end && get_cycle_counter() < CS_GC_IDLE_CYCLES);
     return 1;
 }
 

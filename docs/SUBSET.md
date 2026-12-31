@@ -172,9 +172,11 @@ Nothing is collected unless you ask for it, as in v32c++. `--alloc` picks the st
   arrays of numbers and objects without reference fields are kept but never read, so big maps and
   tables cost it next to nothing. Expect 80 to 100 cycles for each live object: 1000 of them take
   under half a frame. A collection that comes by itself leaves the sweeping to the allocations
-  after it, so the amount of garbage makes no pause; `v32.GCCollect()` and `v32.GCIdle` sweep at
-  once, which takes longer the more garbage there is. `v32.GCIdle(words)` collects only if that many words were allocated
-  since the last time: call it where a pause cannot be seen, such as a fade or a level change.
+  after it, so the amount of garbage makes no pause; `v32.GCCollect()` sweeps at once, which takes
+  longer the more garbage there is. `v32.GCIdle(words)` collects only if that many words were
+  allocated since the last time, sweeps while the frame has room, and returns true if it had work to
+  do. Call it where a pause cannot be seen, such as a fade or a level change:
+  `while (v32.GCIdle(20000)) Time.EndFrame();`
 
 `--heap-words` sizes the arena or the collector's heap (default: all the free memory but
 131072 words kept for the C library).

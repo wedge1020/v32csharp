@@ -176,10 +176,11 @@ No se recolecta nada a menos que lo pidas, como en v32c++. `--alloc` elige la es
   se conservan pero nunca se leen, así que los mapas y tablas grandes no le cuestan casi nada.
   Cuenta con 80 a 100 ciclos por cada objeto vivo: 1.000 de ellos tardan menos de medio fotograma.
   Una recolección automática deja el barrido a las asignaciones que vienen después, así que la
-  cantidad de basura no causa ninguna pausa; `v32.GCCollect()` y `v32.GCIdle` barren de una vez, y
-  tardan más cuanta más basura haya.
-  `v32.GCIdle(words)` recolecta solo si se han asignado esas palabras desde la última vez:
-  llámalo donde no se pueda ver una pausa, como un fundido o un cambio de nivel.
+  cantidad de basura no causa ninguna pausa; `v32.GCCollect()` barre de una vez, y tarda más cuanta
+  más basura haya. `v32.GCIdle(words)` recolecta solo si se han asignado esas palabras desde la última
+  vez, barre mientras quede sitio en el fotograma y devuelve true si tenía algo que hacer. Llámalo
+  donde no se pueda ver una pausa, como un fundido o un cambio de nivel:
+  `while (v32.GCIdle(20000)) Time.EndFrame();`
 
 `--heap-words` fija el tamaño de la arena o del montón del recolector (por defecto: toda la memoria
 libre salvo 131072 palabras reservadas para la biblioteca de C).

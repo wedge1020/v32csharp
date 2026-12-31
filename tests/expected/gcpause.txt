@@ -1,4 +1,5 @@
 collected by itself
 0 frames missed, 0 things spoiled
+several steps, 1 collection, 0 frames missed, 0 things spoiled
 heap ok
 Press any key to continue

@@ -3,6 +3,14 @@
 Newest first. The version string is `V32CS_VERSION` in `inc/v32csharp.h` (`v32csharp --version`). Until 2026-12-27 the project and
 the program were called v32cs; the entries below that date keep the old name.
 
+## 2026-12-31 (version `20261231-dev`)
+
+- `--alloc=gc`: `v32.GCIdle(words)` no longer runs past the end of the frame because of the garbage. It marks what lives and sweeps while the
+  frame has room; what is left is for the next call, or for the allocations after it. It returns true while it had work to do, so
+  `while (v32.GCIdle(20000)) Time.EndFrame();` does all of it behind a fade without a missed WAIT. In QASIRA it had missed up to seven
+  at a door.
+- `tests/gcpause.cs` tests that too. `make check` 44 passed.
+
 ## 2026-12-30 (version `20261230-dev`)
 
 - `--alloc=gc`: a collection that comes by itself no longer stops the program for many frames. It went through all the garbage at once, a

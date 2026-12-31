@@ -74,6 +74,29 @@ class Program
             Check(kept[i], i);
         Console.WriteLine(v32.GCCount() - first > 3 ? "collected by itself" : $"only {v32.GCCount() - first} collections");
         Console.WriteLine($"{missed} frames missed, {bad} things spoiled");
+        // the same collection asked for at a good moment: over as many frames as it takes, and none missed
+        for (int i = 0; i < 6000; i++)
+        {
+            int[] junk = new int[20];
+            junk[i % 20] = 1;
+            if (Time.CycleCounter() > 150000) Time.EndFrame();
+        }
+        while (v32.GCIdle(1000000)) Time.EndFrame();        // what a collection of its own had left
+        int before = v32.GCCount();
+        missed = 0;
+        int steps = 0;
+        bool more = true;
+        while (more)
+        {
+            Time.EndFrame();
+            int f = Time.FrameCounter();
+            more = v32.GCIdle(1);
+            missed += Time.FrameCounter() - f;
+            if (more) steps++;
+        }
+        for (int i = 0; i < 300; i++)
+            Check(kept[i], i);
+        Console.WriteLine($"{(steps > 1 ? "several steps" : "one step")}, {v32.GCCount() - before} collection, {missed} frames missed, {bad} things spoiled");
         v32.GCCollect();
         Console.WriteLine(v32.HeapUsed() < 60000 ? "heap ok" : $"heap big {v32.HeapUsed()}");
 #if SHOW

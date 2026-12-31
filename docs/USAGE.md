@@ -99,7 +99,7 @@ Pick one of the three `--alloc` modes and write the game for it (SUBSET.md has t
   deleted, as in `catch.cs`) allocates nothing per frame. v32csharp warns about strings built in a
   loop that nothing frees; strings passed straight to `Video.Print` or `Console.Write` are free.
 - **arena**: allocate freely during a level, then `v32.ArenaRelease(mark)` at its end.
-- **gc**: allocate freely, and call `v32.GCIdle(20000)` where nobody sees a pause (a fade, a
+- **gc**: allocate freely, and call `while (v32.GCIdle(20000)) Time.EndFrame();` where nobody sees a pause (a fade, a
   level change), so that the automatic collection seldom comes. That one costs part of a frame,
   for what lives, and spreads the rest over the frames after it. `--gc-threshold` sets how much may
   be allocated before it does.
