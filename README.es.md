@@ -27,6 +27,12 @@ make version [VERSION=YYYYMMDD-dev]      # show the version, or set it everywher
 make archive                             # ../v32csharp-project-YYYYMMDD.zip
 ```
 
+**Zips de publicación en tu propio ordenador.** `make release-build` crea el zip de publicación de este sistema, lo
+prueba y lo deja en `build/dist/`, como el flujo de trabajo de publicación; `make release-upload` lo añade a la
+versión publicada en GitHub, con su suma de comprobación (pregunta antes, y necesita `gh`). Sirve para cuando GitHub
+no tiene un Mac libre: los zips de macOS del flujo de trabajo son opcionales. En un Mac, `MAC_ARCH=x86_64` o `arm64`
+crea el del otro tipo. `make archive` también copia estos zips a `../`.
+
 ```csharp
 #title "hello"
 using System;

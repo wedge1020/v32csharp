@@ -3,6 +3,15 @@
 Newest first. The version string is `V32CS_VERSION` in `inc/v32csharp.h` (`v32csharp --version`). Until 2026-12-27 the project and
 the program were called v32cs; the entries below that date keep the old name.
 
+## 2027-01-01 (version `20270101-release`)
+
+- **`make release-build`** makes this system's release zip in `build/dist`, from a copy of the sources, and tries it out; **`make release-upload`** puts it
+  into the release on GitHub with its checksum. Scripts: `scripts/release-build.sh`, `scripts/release-upload.sh`.
+- `make archive` copies this version's release zips from `build/dist` to `../` before it cleans.
+- Release workflow: the macOS zips are optional. They are made by a job of its own (`make release-build`) that the release does not wait for, and join the
+  release when GitHub had a Mac; `with_macos` turns it off. When something else fails, the release is still made, as a draft whose text says what is missing.
+- The macOS tests on every push are in a workflow of their own, `ci-macos.yml`.
+
 ## 2026-12-31 (version `20261231-dev`)
 
 - `--alloc=gc`: `v32.GCIdle(words)` no longer runs past the end of the frame because of the garbage. It marks what lives and sweeps while the
